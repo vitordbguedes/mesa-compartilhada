@@ -292,17 +292,19 @@ function read(syms: Sym[], unresolved: Unresolved[]): Pick<Interpretation, 'inte
     if (s.t === 'sep') {
       comma = true
       if (s.strong) {
+        // frase nova: o que ficou sem destino fica sem destino
         op = 'add'
         lead = null
         swap = null
         qty = null
+        open = []
       }
       i++
       continue
     }
 
     // ---- sobra ----
-    if (s.t === 'word' && !CHAT.has(s.w) && !TABLE.has(s.w) && s.w.length > 2) {
+    if (s.t === 'word' && !CHAT.has(s.w) && !TABLE.has(s.w) && !WANTS.has(s.w) && s.w.length > 2) {
       let to = i + 1
       while (syms[to]?.t === 'word' && (is(syms[to], 'de', 'da', 'do', 'com') || !CHAT.has((syms[to] as { w: string }).w)) && !isWord(syms[to], TO)) to++
       const tail = syms[to - 1] as Sym

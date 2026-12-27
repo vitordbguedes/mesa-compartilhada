@@ -1,0 +1,89 @@
+{
+  "commit": "b954ea4",
+  "data": "2026-12-27",
+  "exact": {
+    "right": 77,
+    "total": 82
+  },
+  "items": {
+    "right": 78,
+    "total": 82
+  },
+  "qty": {
+    "right": 81,
+    "total": 82
+  },
+  "audience": {
+    "right": 79,
+    "total": 82
+  },
+  "byCategory": {
+    "simples": {
+      "right": 10,
+      "total": 10
+    },
+    "quantidade": {
+      "right": 10,
+      "total": 10
+    },
+    "pessoas": {
+      "right": 9,
+      "total": 10
+    },
+    "grupos": {
+      "right": 8,
+      "total": 8
+    },
+    "exceções": {
+      "right": 7,
+      "total": 8
+    },
+    "mudanças": {
+      "right": 7,
+      "total": 7
+    },
+    "digitação": {
+      "right": 6,
+      "total": 7
+    },
+    "fala": {
+      "right": 4,
+      "total": 5
+    },
+    "fora do cardápio": {
+      "right": 4,
+      "total": 5
+    },
+    "inglês": {
+      "right": 12,
+      "total": 12
+    }
+  },
+  "erros": [
+    {
+      "text": "João e Samir vão de nhoque",
+      "lido": "nhoque para João e Samir, e avisou que não achou \"vão\"",
+      "causa": "verbo fora da lista de conversa"
+    },
+    {
+      "text": "Mezze pra todo mundo, tirando a Mel",
+      "lido": "mezze para todos",
+      "causa": "erro do gabarito: a avaliação carregou a mesa do bar, onde a Mel não está"
+    },
+    {
+      "text": "hamburguer de frango crocante pra larisa",
+      "lido": "o burger certo para a Larissa, e avisou que não achou \"crocante\"",
+      "causa": "faltava tratar hambúrguer e burger como a mesma palavra"
+    },
+    {
+      "text": "Gente, vou pedir uma mandioca, beleza? E pra mim uma caipirinha",
+      "lido": "mandioca para quem falou e caipirinha sem destino",
+      "causa": "o destino da segunda frase colou no item da primeira"
+    },
+    {
+      "text": "Uma porção de coxinha pra mesa",
+      "lido": "uma cola para a mesa",
+      "causa": "tolerância demais a erro de digitação: coxinha e coquinha diferem em uma letra"
+    }
+  ]
+}
