@@ -49,7 +49,7 @@ export const DEV: Case[] = [
   ['digitação', 'quintal', '1 coca p joao', '1 q-cola @joao'],
   ['digitação', 'libano', 'esfirra de keijo pra mesa', '_ l-cheese-esfiha @mesa'],
   ['fala', 'quintal', 'Então, vamos de camarão pra mesa, e aí pega um balde pra quem bebe', '_ q-garlic-shrimp @mesa; 1 q-bucket @bebe'],
-  ['fala', 'quintal', 'Me vê uma caipirinha aí, por favor', '1 q-caipirinha @eu'],
+  ['fala', 'quintal', 'Me vê uma caipirinha aí, por favor', '1 q-caipirinha @-'],
   ['fala', 'quintal', 'Oi, a gente vai querer duas picanhas, tá bom?', '2 q-picanha @mesa'],
   ['fala', 'quintal', 'Ah, e uma água pra Larissa também', '1 q-water @larissa'],
   ['fora do cardápio', 'quintal', 'Uma pizza pra mesa', '?? pizza'],
