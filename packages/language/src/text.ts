@@ -15,12 +15,21 @@ export const fold = (s: string) =>
     .toLowerCase()
 
 /** Sinônimos que valem para qualquer cardápio. */
-const SAME: Record<string, string> = { hamburguer: 'burger', hamburger: 'burger', burguer: 'burger', hamburguers: 'burgers', hamburgers: 'burgers', refri: 'refrigerante', refris: 'refrigerantes' }
+const SAME: Record<string, string> = {
+  hamburguer: 'burger', hamburger: 'burger', burguer: 'burger',
+  hamburgueres: 'burgers', hamburguers: 'burgers', hamburgers: 'burgers', burgueres: 'burgers',
+  refri: 'refrigerante', refris: 'refrigerantes',
+}
 
-const PATTERN = /0[.,]0\s?%?|\d+|[\p{L}]+(?:['’][\p{L}]+)?|[,.;:!?\n]/gu
+/** "500 ml", "12 anos", "40 peças": medida do produto, não quantidade do pedido. */
+const MEASURE = /(?<![\d.,])\d+(?:[.,]\d+)?[\s-]?(?:ml|l|litros?|liters?|g|gramas?|cm|anos?|years?|pe[çc]as?|pieces?)(?![\p{L}\d])/giu
+
+const PATTERN = /0[.,]0\s?%?|\d+(?:[.,]\d+)?|[\p{L}]+(?:['’][\p{L}]+)?|[,.;:!?\n]/gu
 
 export function tokenize(text: string): Token[] {
-  return [...text.matchAll(PATTERN)].map((m) => {
+  // troca por espaços do mesmo tamanho, para as posições continuarem valendo na frase original
+  const clean = text.replace(MEASURE, (m) => ' '.repeat(m.length))
+  return [...clean.matchAll(PATTERN)].map((m) => {
     const raw = m[0]
     const zero = /^0[.,]0/.test(raw)
     const plain = fold(raw).replace(/['’]/g, '')
@@ -33,32 +42,31 @@ export function tokenize(text: string): Token[] {
   })
 }
 
-/** Singular aproximado em português e inglês. Erra em palavra rara, e o som corrige. */
-export function stem(w: string): string {
-  if (w.length <= 3) return w
-  if (w.endsWith('oes') || w.endsWith('aes')) return `${w.slice(0, -3)}ao`
-  if (w.endsWith('ais')) return `${w.slice(0, -2)}l`
-  if (w.endsWith('eis')) return `${w.slice(0, -3)}el`
-  if (w.endsWith('ies')) return `${w.slice(0, -3)}y`
-  if (w.endsWith('ns')) return `${w.slice(0, -2)}m`
-  if (/(res|zes|ches|shes)$/.test(w)) return w.slice(0, -2)
-  if (/[^s]s$/.test(w)) return w.slice(0, -1)
-  return w
+/** Singulares possíveis. O plural em português e inglês é ambíguo ("ceviches", "flores"), então guarda as duas hipóteses. */
+export function stems(w: string): string[] {
+  if (w.length <= 3 || !w.endsWith('s') || w.endsWith('ss')) return [w]
+  if (w.endsWith('oes') || w.endsWith('aes')) return [`${w.slice(0, -3)}ao`]
+  if (w.endsWith('ais')) return [`${w.slice(0, -2)}l`, w.slice(0, -1)]
+  if (w.endsWith('eis')) return [`${w.slice(0, -3)}el`, w.slice(0, -1)]
+  if (w.endsWith('ies')) return [w.slice(0, -1), `${w.slice(0, -3)}y`]
+  if (w.endsWith('ns')) return [`${w.slice(0, -2)}m`, w.slice(0, -1)]
+  if (/(r|z|ch|sh|x)es$/.test(w)) return [w.slice(0, -1), w.slice(0, -2)]
+  return [w.slice(0, -1)]
 }
 
 /** Chave de som para o erro de digitação mais comum: serveja, camaraum, baude, meza, keijo. */
-const sounds = new Map<string, string>()
+const sounds = new Map<string, string[]>()
 
-export function sound(w: string): string {
+export function soundsOf(w: string): string[] {
   const known = sounds.get(w)
-  if (known !== undefined) return known
-  const s = spell(w)
-  if (sounds.size < 20_000) sounds.set(w, s)
-  return s
+  if (known) return known
+  const all = [...new Set(stems(w).map(spell))]
+  if (sounds.size < 20_000) sounds.set(w, all)
+  return all
 }
 
 const spell = (w: string) =>
-  stem(w)
+  w
     .replace(/ph/g, 'f')
     .replace(/lh/g, 'li')
     .replace(/nh/g, 'ni')
@@ -104,16 +112,25 @@ export function distance(a: string, b: string, max: number): number {
   return prev[b.length] as number
 }
 
-/** De 0 a 1. Zero quer dizer palavra diferente. */
+/** De 0 a 1. Zero quer dizer palavra diferente. Compara pela escrita e pelo som, e fica com a mais próxima. */
 export function similar(a: string, b: string): number {
   if (a === b) return 1
-  if (stem(a) === stem(b)) return 0.98
-  const x = sound(a)
-  const y = sound(b)
-  if (x === y && x.length > 1) return 0.92
-  const n = Math.min(x.length, y.length)
-  const max = n >= 9 ? 2 : n >= 7 ? 1 : 0
-  if (max === 0 || x[0] !== y[0]) return 0
-  const d = distance(x, y, max)
-  return d <= max ? 0.86 - d * 0.04 : 0
+  const sa = stems(a)
+  const sb = stems(b)
+  if (sa.some((x) => sb.includes(x))) return 0.98
+  const n = Math.max(a.length, b.length)
+  const max = n >= 10 ? 2 : n >= 6 ? 1 : 0
+  let best = 0
+  const near = (x: string, y: string) => {
+    if (max === 0 || x[0] !== y[0] || Math.min(x.length, y.length) < 4) return
+    const d = distance(x, y, max)
+    if (d <= max) best = Math.max(best, 0.86 - d * 0.04)
+  }
+  for (const x of sa) for (const y of sb) near(x, y)
+  for (const x of soundsOf(a))
+    for (const y of soundsOf(b)) {
+      if (x === y && x.length > 1) return 0.92
+      near(x, y)
+    }
+  return best
 }

@@ -1,7 +1,8 @@
 import type { Person, Venue } from '@mesa/core'
 import type { Audience, Intent, Interpretation, Span, Unresolved } from './contract.ts'
 import { buildLexicon, findItems, findPerson, type Lexicon } from './lexicon.ts'
-import { similar, sound, tokenize, type Token } from './text.ts'
+import { similar, tokenize, type Token } from './text.ts'
+import { ADD, AND, CHAT, DET, DRINK, EXCEPT, isFood, NOT, NUMBERS, REMOVE, repair, SWAP, TABLE, TO, WANTS } from './words.ts'
 
 /**
  * Interpretador local de pedidos em português e inglês.
@@ -16,43 +17,15 @@ type Sym =
   | { t: 'name'; id: string; span: Span; i: number }
   | { t: 'num'; n: number; span: Span; article: boolean }
   | { t: 'sep'; strong: boolean; span: Span }
+  /** comida que este cardápio não tem */
+  | { t: 'gone'; span: Span }
   | { t: 'word'; w: string; raw: string; span: Span }
-
-const NUMBERS: Record<string, number> = {
-  um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, quinze: 15, vinte: 20,
-  one: 1, an: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
-}
-const words = (s: string) => new Set(s.split(' '))
-const TO = words('pra pro pras pros para p for to')
-const DET = words('o a os as the todo toda')
-const AND = words('e and ou')
-const TABLE = words('mesa galera turma todos todas gente geral pessoal grupo dividir compartilhar table everyone everybody all us group share nos')
-const EXCEPT = words('menos exceto fora tirando except')
-const REMOVE = words('tira tirar tire cancela cancelar remove remover retira retirar corta cancel drop')
-const ADD = words('coloca colocar bota botar poe adiciona adicionar manda mandar traz trazer inclui add bring put get')
-const SWAP = words('troca trocar substitui swap replace')
-const WANTS = words('quer querem vai vao pede pedem toma tomam prefere wants want gets')
-const DRINK = words('bebe bebem beber bebi bebendo toma tomam drink drinks drinking drinker drinkers')
-const NOT = words('nao not dont doesnt n')
-
-/** Palavras de conversa. O que não está aqui, não é item, nome nem número vira "não achei". */
-const CHAT = words(
-  [
-    'eu quero queria querer quer gostaria vou vai vamos ver ve me mim voce voces a o os as um uma uns umas de da do das dos e ou em no na nos nas com por pra pro pras pros para p que se ja so mais tambem',
-    'favor gentileza obrigado obrigada valeu ta tah bom boa bem certo beleza ne ai entao assim faz faze acho dar da oi ola opa ei hey bom dia tarde noite tudo gente galera pessoal moco moca garcom amigo deixa hum ah oh eh ahn ele ela eles elas pode poderia ser isso esse essa este esta aqui la pedir pede pedido porcao porcoes unidade unidades prato pratos copo copos lata latas garrafa garrafas jarra jarras vez agora depois primeiro pega pegar manda mandar traz trazer coloca bota poe inclui adiciona tem ter ha gostoso legal meu minha nosso nossa toda todo todos',
-    'i we you will would like have has can could get please thanks thank hi hello the a an of and or for to with some also too want wants order orders us me my our is are it that this those who people do does ok okay yes no lets let bring add put plate plates bottle bottles glass glasses can cans pitcher portion portions each go going any more another then well so just maybe portuguese good morning evening how',
-    'bebe bebem beber tomar toma tomam alcool alcohol drink drinks sem without gelada gelado frio fria cold',
-  ].join(' '),
-)
-
-/** Palavras de função que também chegam com erro de digitação: "meza", "bebi", "menus". */
-const FUNCTION = ['mesa', 'galera', 'todos', 'turma', 'quem', 'bebe', 'menos', 'exceto', 'cancela', 'troca', 'table', 'everyone', 'except']
-const BY_SOUND = new Map(FUNCTION.map((w) => [sound(w), w]))
-const known = (w: string) => CHAT.has(w) || TABLE.has(w) || EXCEPT.has(w) || REMOVE.has(w) || SWAP.has(w) || DRINK.has(w) || NOT.has(w)
-const repair = (w: string) => (known(w) ? w : (BY_SOUND.get(sound(w)) ?? w))
 
 const audience = (kind: Audience['kind'], people: string[] = [], except: string[] = []): Audience => ({ kind, people, except })
 const isWord = (s: Sym | undefined, set: Set<string>): boolean => s?.t === 'word' && set.has(s.w)
+const isToken = (t: Token | undefined, ...xs: string[]): boolean => !!t && xs.includes(t.norm)
+/** marcas de frase em português, onde o complemento vem depois do prato e não antes */
+const PORTUGUESE = /\b(pra|pro|para|de|com|um|uma|duas|dois|quero|e)\b/
 const is = (s: Sym | undefined, ...xs: string[]): boolean => s?.t === 'word' && xs.includes(s.w)
 
 const cache = new WeakMap<Venue, Lexicon>()
@@ -80,8 +53,19 @@ function classify(tokens: Token[], lex: Lexicon, people: readonly Pick<Person, '
   names.forEach((id, i) => {
     if (id) taken[i] = true
   })
-  const items = findItems(lex, tokens, taken)
-  for (const m of items) for (let i = m.from; i < m.to; i++) taken[i] = true
+  const missing: { from: number; to: number }[] = []
+  const items = findItems(lex, tokens, taken).filter((m) => {
+    // "suco de cereja" em um cardápio que só tem suco de laranja: o item existe pela metade, então não existe
+    const after = isToken(tokens[m.to], 'de', 'da', 'do', 'of') ? tokens[m.to + 1] : undefined
+    const before = tokens[m.from - 1]
+    const extra = (t: Token | undefined, i: number) => !!t && !t.sep && !taken[i] && isFood(t.norm)
+    const to = extra(after, m.to + 1) ? m.to + 2 : m.to
+    const from = to === m.to && !PORTUGUESE.test(tokens.map((t) => t.norm).join(' ')) && extra(before, m.from - 1) ? m.from - 1 : m.from
+    if (to === m.to && from === m.from) return true
+    missing.push({ from, to })
+    return false
+  })
+  for (const m of [...items, ...missing]) for (let i = m.from; i < m.to; i++) taken[i] = true
 
   // elipse: "duas pizzas de camarão e uma vegana"
   const heads: { at: number; head: string }[] = items.map((m) => ({ at: m.from, head: m.head }))
@@ -108,10 +92,18 @@ function classify(tokens: Token[], lex: Lexicon, people: readonly Pick<Person, '
       i = m.to - 1
       continue
     }
+    const gone = missing.find((x) => x.from === i)
+    if (gone) {
+      const span: Span = [t.span[0], (tokens[gone.to - 1] as Token).span[1]]
+      unresolved.push({ text: tokens.slice(gone.from, gone.to).map((x) => x.raw).join(' '), reason: 'item', span })
+      syms.push({ t: 'gone', span })
+      i = gone.to - 1
+      continue
+    }
     const person = names[i]
     if (person) syms.push({ t: 'name', id: person, span: t.span, i })
     else if (t.sep) syms.push({ t: 'sep', strong: /[.;!?\n]/.test(t.raw), span: t.span })
-    else if (/^\d+$/.test(t.norm)) syms.push({ t: 'num', n: Number(t.norm), span: t.span, article: false })
+    else if (/^\d/.test(t.norm)) syms.push({ t: 'num', n: Math.round(Number.parseFloat(t.norm)), span: t.span, article: false })
     else if (NUMBERS[t.norm] !== undefined) syms.push({ t: 'num', n: NUMBERS[t.norm] as number, span: t.span, article: NUMBERS[t.norm] === 1 })
     else syms.push({ t: 'word', w: repair(t.norm), raw: t.raw, span: t.span })
   }
@@ -137,7 +129,8 @@ function read(syms: Sym[], unresolved: Unresolved[]): Pick<Interpretation, 'inte
   const give = (a: Audience, span: Span, each = false) => {
     // nome próprio pega só os itens colados por "e"; "pra mesa" pega tudo o que estava em aberto
     let target = open
-    if (a.kind !== 'table' && open.length > 1) {
+    if (a.kind === 'people' && lead?.kind === 'me') target = open.slice(-1)
+    else if (a.kind !== 'table' && open.length > 1) {
       const from = open.findLastIndex((x) => breaks.has(x))
       if (from > 0) target = open.slice(from)
     }
@@ -277,13 +270,22 @@ function read(syms: Sym[], unresolved: Unresolved[]): Pick<Interpretation, 'inte
         if (swap?.from) x.replaces = swap.from
         swap = null
         if (comma) breaks.add(x)
-        if (lead) {
-          x.audience = { ...(lead as Audience), people: [...(lead as Audience).people], except: [...(lead as Audience).except] }
+        const said = lead as Audience | null
+        if (said) {
+          x.audience = { ...said, people: [...said.people], except: [...said.except] }
           last = x.audience
-        } else open.push(x)
+        }
+        // "I want nachos for the table": "eu" é quem pede, e o destino dito depois do item vale mais
+        if (!said || said.kind === 'me') open.push(x)
       }
       qty = null
       comma = false
+      i++
+      continue
+    }
+
+    if (s.t === 'gone') {
+      qty = null
       i++
       continue
     }

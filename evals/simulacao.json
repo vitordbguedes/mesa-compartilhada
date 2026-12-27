@@ -1,0 +1,60 @@
+{
+  "leia": "Mesas fictícias, mais difíceis que a vida real de propósito. Os números medem o sistema, não o público.",
+  "tables": 1000,
+  "orders": 6500,
+  "checks": 13000,
+  "seatsChecked": 316781,
+  "violations": {
+    "locked": 0,
+    "withoutConsent": 0,
+    "kitchenIgnored": 0,
+    "billOpen": 0,
+    "paidWithoutEating": 0,
+    "reasonLeaked": 0
+  },
+  "literal": {
+    "orders": 1946,
+    "plates": 3345,
+    "byLevel": {
+      "allergy": 2344,
+      "law": 726,
+      "health": 275
+    }
+  },
+  "reading": {
+    "clean": {
+      "right": 4903,
+      "total": 4903
+    },
+    "typo": {
+      "right": 1536,
+      "total": 1597
+    }
+  },
+  "kitchen": {
+    "orders": 1377,
+    "questions": 2007
+  },
+  "food": {
+    "ordersWithHungry": 5637,
+    "solvedByOne": 3884,
+    "solvedByMore": 617,
+    "unsolved": 1136
+  },
+  "ranking": {
+    "tables": 1000,
+    "differentChoice": 368,
+    "byMean": {
+      "someoneWithNothing": 88,
+      "someoneWithUpTo2": 285,
+      "worstOffOptions": 4.48,
+      "averageOptions": 10.58
+    },
+    "byWorstOff": {
+      "someoneWithNothing": 0,
+      "someoneWithUpTo2": 114,
+      "worstOffOptions": 5.2,
+      "averageOptions": 10.13
+    }
+  }
+}

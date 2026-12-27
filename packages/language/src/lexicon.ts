@@ -1,11 +1,11 @@
 import type { Person, Venue } from '@mesa/core'
 import { similar, tokenize, type Token } from './text.ts'
+import { AND, isFood, known } from './words.ts'
 
 /** Palavras que ligam o nome do prato e podem faltar ou sobrar: "mandioca frita", "mandioca, a frita". */
 const LINK = new Set(['de', 'da', 'do', 'das', 'dos', 'ao', 'a', 'com', 'c', 'na', 'no', 'em', 'of', 'with', 'in', 'the', 'o'])
-const AND = new Set(['e', 'and'])
-/** Medida e embalagem não identificam o prato. */
-const UNIT = new Set(['ml', 'l', 'g', 'lata', 'can'])
+/** Embalagem não identifica o prato. */
+const PACK = new Set(['lata', 'can'])
 
 interface Phrase {
   item: string
@@ -25,7 +25,7 @@ export function buildLexicon(venue: Venue): Lexicon {
   const phrases: Phrase[] = []
   const add = (item: string, text: string, official: boolean) => {
     const tokens = tokenize(text).filter((t) => !t.sep)
-    const words = tokens.map((t) => t.norm).filter((w) => !LINK.has(w) && !AND.has(w) && !UNIT.has(w) && !/^\d+$/.test(w))
+    const words = tokens.map((t) => t.norm).filter((w) => !LINK.has(w) && !AND.has(w) && !PACK.has(w))
     if (words.length) phrases.push({ item, words, hasAnd: tokens.some((t) => AND.has(t.norm)), official })
   }
   for (const i of venue.items) {
@@ -62,7 +62,8 @@ function matchAt(p: Phrase, tokens: readonly Token[], at: number, prefix: readon
     for (;;) {
       const t = tokens[i]
       if (!t || t.sep) return null
-      const s = similar(t.norm, word)
+      const near = similar(t.norm, word)
+      const s = near < 0.98 && (known(t.norm) || isFood(t.norm)) ? 0 : near
       if (s > 0) {
         score += s
         i++
