@@ -1,0 +1,28 @@
+{
+  "name": "mesa-compartilhada",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motor de decisão para pedidos em grupo: cada pessoa come o que pode, a conta fecha no centavo e a cozinha recebe o aviso certo.",
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @mesa/web",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint --deny-warnings packages apps evals scripts",
+    "test": "vitest run",
+    "simulate": "node scripts/simular.ts",
+    "eval": "node evals/run.ts",
+    "docs:rules": "node scripts/gerar-regras.ts",
+    "build": "npm run build -w @mesa/web",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run simulate -- --check && npm run eval -- --check && npm run docs:rules -- --check && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "fast-check": "^5.0.1",
+    "oxlint": "^1.99.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
