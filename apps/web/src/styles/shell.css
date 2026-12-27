@@ -46,17 +46,26 @@
 }
 @media (max-width: 819px) {
   .bar {
-    gap: 0 16px;
-    font-size: 0.9375rem;
+    position: static;
+    gap: 0 18px;
+    padding-block: 4px;
   }
-  .bar nav .extra {
-    display: none;
-  }
-  .bar nav {
-    gap: 16px;
+  .bar .languages {
+    margin-left: auto;
   }
   .languages button {
     min-height: 40px;
+  }
+  .bar .project {
+    order: 1;
+    flex-basis: 100%;
+    padding: 6px 0 0;
+    font-size: 1.0625rem;
+  }
+  .bar nav {
+    order: 2;
+    gap: 18px;
+    margin-left: 0;
   }
 }
 
@@ -68,6 +77,9 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 24px 64px;
   font-size: 0.9375rem;
+}
+.foot p + p {
+  margin-top: 10px;
 }
 .foot nav {
   display: flex;
@@ -83,5 +95,11 @@
 @media (max-width: 819px) {
   .foot {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 819px) {
+  .foot nav {
+    gap: 0 24px;
   }
 }

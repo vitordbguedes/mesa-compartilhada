@@ -4,7 +4,7 @@ import { decide, itemById, SAMPLE_BAR, SAMPLE_HOME, settle, venueById, VENUES, t
 import { apply, drinksAlcohol, interpret, resolveAudience, sanitize, type Interpretation } from '../src/index.ts'
 import { DEV } from '../../../evals/frases-ajuste.ts'
 import { HELD_OUT } from '../../../evals/frases-reservadas.ts'
-import { run } from '../../../evals/run.ts'
+import { run } from '../../../evals/score.ts'
 
 const quintal = venueById('quintal')
 const empty: Order = { venue: 'quintal', scene: 'bar', lines: [] }

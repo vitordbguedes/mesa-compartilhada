@@ -177,3 +177,23 @@ export function Hungry({ l }: { l: 'pt' | 'en' }) {
     </>
   )
 }
+
+/** O que cada marca quer dizer. As mesmas peças da mesa, paradas. */
+export function Legend() {
+  const items: { stop: Stop; pt: string; en: string }[] = [
+    { stop: 'in', pt: 'recebe o prato', en: 'gets the dish' },
+    { stop: 'out', pt: 'a regra pulou esta pessoa', en: 'the rule skipped this person' },
+    { stop: 'asked', pt: 'falta a pessoa responder', en: 'waiting for the person' },
+    { stop: 'pass', pt: 'não foi pedido para ela', en: 'not ordered for them' },
+  ]
+  return (
+    <ul className="legend">
+      {items.map((x) => (
+        <li key={x.stop}>
+          <Track stop={x.stop} last={false} after={false} index={0} />
+          <T pt={x.pt} en={x.en} />
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -62,28 +62,58 @@
   "erros": [
     {
       "text": "João e Samir vão de nhoque",
-      "lido": "nhoque para João e Samir, e avisou que não achou \"vão\"",
-      "causa": "verbo fora da lista de conversa"
+      "lido": {
+        "pt": "nhoque para João e Samir, e avisou que não achou “vão”",
+        "en": "gnocchi for João and Samir, and a warning that it could not find “vão”"
+      },
+      "causa": {
+        "pt": "verbo fora da lista de conversa",
+        "en": "verb missing from the small talk list"
+      }
     },
     {
       "text": "Mezze pra todo mundo, tirando a Mel",
-      "lido": "mezze para todos",
-      "causa": "erro do gabarito: a avaliação carregou a mesa do bar, onde a Mel não está"
+      "lido": {
+        "pt": "mezze para todos",
+        "en": "mezze for everyone"
+      },
+      "causa": {
+        "pt": "erro do gabarito: a avaliação carregou a mesa do bar, onde a Mel não está",
+        "en": "mistake in the answer key: the test loaded the bar table, where Mel is not sitting"
+      }
     },
     {
       "text": "hamburguer de frango crocante pra larisa",
-      "lido": "o burger certo para a Larissa, e avisou que não achou \"crocante\"",
-      "causa": "faltava tratar hambúrguer e burger como a mesma palavra"
+      "lido": {
+        "pt": "o burger certo para a Larissa, e avisou que não achou “crocante”",
+        "en": "the right burger for Larissa, and a warning that it could not find “crocante”"
+      },
+      "causa": {
+        "pt": "faltava tratar hambúrguer e burger como a mesma palavra",
+        "en": "hambúrguer and burger were not treated as the same word"
+      }
     },
     {
       "text": "Gente, vou pedir uma mandioca, beleza? E pra mim uma caipirinha",
-      "lido": "mandioca para quem falou e caipirinha sem destino",
-      "causa": "o destino da segunda frase colou no item da primeira"
+      "lido": {
+        "pt": "mandioca para quem falou e caipirinha sem destino",
+        "en": "cassava for the speaker and a caipirinha for nobody in particular"
+      },
+      "causa": {
+        "pt": "o destino da segunda frase colou no item da primeira",
+        "en": "the audience of the second sentence stuck to the dish in the first"
+      }
     },
     {
       "text": "Uma porção de coxinha pra mesa",
-      "lido": "uma cola para a mesa",
-      "causa": "tolerância demais a erro de digitação: coxinha e coquinha diferem em uma letra"
+      "lido": {
+        "pt": "uma cola para a mesa",
+        "en": "one cola for the table"
+      },
+      "causa": {
+        "pt": "tolerância demais a erro de digitação: coxinha e coquinha diferem em uma letra",
+        "en": "too much tolerance for typos: coxinha and coquinha are one letter apart"
+      }
     }
   ]
 }

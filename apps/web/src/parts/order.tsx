@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { itemById, type Locale } from '@mesa/core'
+import type { Locale } from '@mesa/core'
 import { decideAudience } from '../lib/reading.ts'
 import { T, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
@@ -69,7 +69,7 @@ export function OrderField({ examples = TRY }: { examples?: Record<Locale, strin
 
 /** A última frase, com o que foi lido embaixo de cada pedaço. */
 export function Reading() {
-  const { l, t } = useLocale()
+  const { l } = useLocale()
   const table = useTable()
   const { said, people, hostId, order } = table
   if (!said) return null
@@ -78,14 +78,17 @@ export function Reading() {
   const pieces: { from: number; to: number; kind: 'item' | 'who' | 'missing'; note: string }[] = []
   for (const x of reading.intents) {
     const [first, ...rest] = x.spans
-    const item = itemById(x.item)
     const line = order.lines.find((o) => said.lines.includes(o.id) && o.item === x.item)
     if (first) {
       const qty = line?.qty ?? x.qty
       const note =
         x.op === 'remove'
           ? l === 'pt' ? 'sai do pedido' : 'leaves the order'
-          : `${qty ?? ''} × ${t(item.name).toLowerCase()}${x.qty === null && !x.each ? (l === 'pt' ? ', calculado' : ', worked out') : ''}`
+          : x.each
+            ? l === 'pt' ? 'um por pessoa' : 'one each'
+            : x.qty === null
+              ? l === 'pt' ? `calculei ${qty ?? 1}` : `worked out ${qty ?? 1}`
+              : `${x.qty}`
       pieces.push({ from: first[0], to: first[1], kind: 'item', note })
     }
     const who = decideAudience(x, people, hostId)
