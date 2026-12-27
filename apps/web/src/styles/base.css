@@ -1,0 +1,162 @@
+/*
+  Três papéis, uma tinta e uma fita.
+  A cor do fundo diz quem está lendo: branco é a mesa, amarelo é a cozinha, rosa é a própria pessoa.
+  O vermelho só aparece no que a regra decidiu, como nas impressoras de cozinha de fita bicolor.
+*/
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+:root {
+  --paper: #ffffff;
+  --canary: #ffec94;
+  --pink: #f8c6cf;
+  --ink: #1b1a17;
+  --ink-soft: #57544c;
+  --line: #c9c5ba;
+  --ribbon: #bf2312;
+  --text: 'Atkinson Hyperlegible Next', 'Verdana', sans-serif;
+  --print: 'Atkinson Hyperlegible Mono', 'Consolas', monospace;
+  --gutter: max(20px, 4vw, calc((100vw - 1520px) / 2));
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 72px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--text);
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th {
+  font-weight: inherit;
+  text-align: left;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* tarja: o que não passa para esta via */
+.hatch {
+  display: inline-block;
+  background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 5px);
+}
+.blocked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+.blocked .hatch {
+  flex: none;
+  width: 44px;
+  height: 18px;
+}
+.copy-title {
+  font: 700 0.9375rem/1.3 var(--text);
+  letter-spacing: 0;
+}
+
+/* botões pequenos de resposta: retângulo de formulário */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.choices button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  font-size: 0.9375rem;
+}
+.choices button:hover {
+  background: rgb(27 26 23 / 0.08);
+}
+.choices button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (pointer: coarse) {
+  .choices button {
+    min-height: 44px;
+  }
+}
