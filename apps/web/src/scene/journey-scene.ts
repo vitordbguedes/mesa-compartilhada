@@ -29,6 +29,9 @@ export interface Journey {
 
 const { lerp, clamp, smoothstep } = MathUtils
 const GAP = 9
+/** a cena em cima e o texto embaixo, como em journey.css */
+const STACKED = '(max-width: 819px), (max-aspect-ratio: 11/10)'
+const stacked = () => matchMedia(STACKED).matches
 /** onde a câmera para em cada etapa: posição e alvo, relativos à estação */
 const STOPS = [
   { at: [-0.6, 2.7, 5.2], to: [0, 0.95, 0] },
@@ -242,7 +245,7 @@ export function createJourney(canvas: HTMLCanvasElement, calm: boolean): Journey
     const raw = step - i
     // fica um pouco em cada parada antes de seguir
     const k = smoothstep(raw, 0.12, 0.88)
-    const tall = camera.aspect < 1.05
+    const tall = camera.aspect < 1.25 && stacked()
     const stops = tall ? TALL : STOPS
     const a = stops[i] as (typeof stops)[number]
     const b = stops[i + 1] as (typeof stops)[number]
@@ -368,9 +371,10 @@ export function createJourney(canvas: HTMLCanvasElement, calm: boolean): Journey
       renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 2 : 1.75))
       renderer.setSize(w, h, false)
       camera.aspect = w / h
-      camera.fov = camera.aspect < 1.05 ? 40 : 34
+      // ao lado do texto a cena precisa da mesma largura em qualquer tela: em tela menos larga, a lente abre
+      camera.fov = stacked() ? (camera.aspect < 1.05 ? 40 : 34) : 2 * MathUtils.radToDeg(Math.atan(Math.tan(MathUtils.degToRad(17)) * Math.max(1, 1.7 / camera.aspect)))
       // no computador o texto ocupa a esquerda: o assunto da cena vai para a direita
-      if (camera.aspect > 1.05) camera.setViewOffset(w, h, -0.19 * w, 0, w, h)
+      if (!stacked()) camera.setViewOffset(w, h, -0.19 * w, 0, w, h)
       else camera.clearViewOffset()
       camera.updateProjectionMatrix()
       poke()

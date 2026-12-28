@@ -86,8 +86,8 @@ export function Journey() {
     const steps = [...el.querySelectorAll<HTMLElement>('.step')]
     /** a etapa é a que está no meio da faixa de leitura; entre duas, a cena fica no caminho */
     const place = () => {
-      // no celular vale o topo do texto, logo abaixo da cena; no computador, o centro da tela
-      const phone = innerWidth < 820
+      // em tela estreita ou em pé vale o topo do texto, logo abaixo da cena; no computador, o centro da tela
+      const phone = matchMedia('(max-width: 819px), (max-aspect-ratio: 11/10)').matches
       const mid = innerHeight * (phone ? 0.54 : 0.5)
       const at = steps.map((s) => {
         const r = s.getBoundingClientRect()
