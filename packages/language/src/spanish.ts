@@ -28,12 +28,12 @@ const TO_PORTUGUESE: Record<string, string> = pairs(`
   excepto:exceto salvo:exceto compartir:compartilhar picar:dividir centro:mesa grupo:grupo chicos:galera chicas:galera amigos:galera demas:demais otro:outro otra:outra otros:outros otras:outras
   mi:mim ella:ela ellos:eles ellas:elas yo:eu
   hola:ola oye:oi buenas:boa buenos:bom noches:noite dias:dia tardes:tarde bueno:bom buena:boa pues:entao vale:ok gracias:obrigado porfa:favor tambien:tambem ya:ja ahora:agora luego:depois bien:bem si:se
-  puede:pode puedes:pode podria:pode podrias:pode podemos:pode tomar:tomar haz:faz es:e son:e te:voce nos:nos le:ele les:eles sus:seus su:seu camarero:moco camarera:moca
+  puede:pode puedes:pode podria:pode podrias:pode podemos:pode tomar:tomar haz:faz es:e son:e te:voce tes:chas nos:nos le:ele les:eles sus:seus su:seu camarero:moco camarera:moca
   plato:prato platos:pratos racion:porcao raciones:porcoes botella:garrafa botellas:garrafas vaso:copo vasos:copos copa:copo copas:copos hay:tem que:que
 `)
 
 /** Aqui o acento muda a palavra. */
-const ACCENTED: Record<string, string> = { él: 'ele', té: 'cha', mí: 'mim', sí: 'sim' }
+const ACCENTED: Record<string, string> = { él: 'ele', té: 'cha', tés: 'chas', mí: 'mim', sí: 'sim' }
 
 /** O mesmo prato, de um lado e do outro do Atlântico. */
 const SAME_DISH: Record<string, string> = pairs(`
@@ -56,8 +56,8 @@ const SPANISH = new Set(
 const OTHER = new Set(
   'e o os com sem quem um uma umas uns dois duas quatro pra pro pras pros do da ao nao tira tirar troca trocar coloca bota manda me ve quero quer pessoa bebem tomam dividir galera gente pessoal alem exceto the for of and with without who two three four one everyone each table drink except swap cancel i a an to have get please want'.split(' '),
 )
-/** "lá", "né" e "é" em português não são "la", "ne" e "e" em espanhol. */
-const plain = (t: Token) => t.raw.toLowerCase() === t.norm
+/** "lá" em português não é "la" em espanhol. Em palavra comprida o acento não muda nada. */
+const plain = (t: Token) => t.norm.length > 3 || t.raw.toLowerCase() === t.norm
 
 const vocabulary = (venue: Venue) => {
   const es = new Set<string>()

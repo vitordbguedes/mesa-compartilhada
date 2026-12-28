@@ -1,4 +1,4 @@
-import { pick, shuffle, type MenuItem, type Person, type Venue } from '@mesa/core'
+import { pick, shuffle, type Locale, type MenuItem, type Person, type Venue } from '@mesa/core'
 import type { Audience } from '@mesa/language'
 
 /**
@@ -24,10 +24,19 @@ type Rand = () => number
 const COUNT = {
   pt: ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'],
   en: ['', 'one', 'two', 'three', 'four', 'five', 'six'],
+  es: ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis'],
 }
 
-/** Em português o núcleo vem primeiro ("bolinhos de bacalhau"); em inglês, por último ("cod fritters with lime"). */
-function plural(l: 'pt' | 'en', name: string): string {
+/** As mesmas intenções, ditas em cada idioma. */
+const SAY = {
+  pt: { open: ['', 'Quero ', 'Manda ', 'Vamos pedir '], table: ['pra mesa', 'pra todo mundo', 'pra dividir', 'pra galera'], drinkers: 'pra quem bebe', others: 'pra quem não bebe', each: 'pra cada um', to: 'pra', and: 'e', except: (n: string) => `pra mesa, menos ${n}` },
+  en: { open: ['', 'I want ', 'Can we get '], table: ['for the table', 'for everyone', 'to share'], drinkers: 'for those who drink', others: 'for those who do not drink', each: 'for each', to: 'for', and: 'and', except: (n: string) => `for everyone except ${n}` },
+  es: { open: ['', 'Quiero ', 'Tráenos ', 'Vamos a pedir '], table: ['para la mesa', 'para todos', 'para compartir', 'para todo el mundo'], drinkers: 'para quien bebe', others: 'para quien no bebe', each: 'para cada uno', to: 'para', and: 'y', except: (n: string) => `para la mesa, menos ${n}` },
+}
+
+/** Em português e espanhol o núcleo vem primeiro ("bolinhos de bacalhau"); em inglês, por último ("cod fritters with lime"). */
+function plural(l: Locale, name: string): string {
+  if (l === 'es') return name.replace(/^\p{L}+/u, (w) => (w.endsWith('s') ? w : /[lnrd]$/.test(w) ? `${w}es` : `${w}s`))
   if (l === 'pt')
     return name.replace(/^\p{L}+/u, (w) =>
       w.endsWith('s') ? w : w.endsWith('ão') ? `${w.slice(0, -2)}ões` : w.endsWith('m') ? `${w.slice(0, -1)}ns` : /[rz]$/.test(w) ? `${w}es` : /[aeo]l$/.test(w) ? `${w.slice(0, -1)}is` : `${w}s`,
@@ -43,21 +52,22 @@ function typo(rand: Rand, w: string): string {
 
 const people = (kind: Audience['kind'], ids: string[] = [], except: string[] = []): Audience => ({ kind, people: ids, except })
 
-function target(rand: Rand, l: 'pt' | 'en', item: MenuItem, table: readonly Person[]): { said: string; audience: Audience; each: boolean } {
+function target(rand: Rand, l: Locale, item: MenuItem, table: readonly Person[]): { said: string; audience: Audience; each: boolean } {
   const [a, b] = shuffle(rand, table) as [Person, Person]
-  const pt = l === 'pt'
+  const w = SAY[l]
   const r = rand()
-  if (item.alcohol === 'alcoholic' && r < 0.6) return { said: pt ? 'pra quem bebe' : 'for those who drink', audience: people('drinkers'), each: false }
-  if (item.alcohol === 'none' && item.drink && r < 0.4) return { said: pt ? 'pra quem não bebe' : 'for those who do not drink', audience: people('nonDrinkers'), each: false }
-  if (r < 0.65) return { said: pick(rand, pt ? ['pra mesa', 'pra todo mundo', 'pra dividir', 'pra galera'] : ['for the table', 'for everyone', 'to share']), audience: people('table'), each: false }
-  if (r < 0.75) return { said: pt ? `pra mesa, menos ${a.name}` : `for everyone except ${a.name}`, audience: people('table', [], [a.id]), each: false }
-  if (r < 0.82) return { said: pt ? 'pra cada um' : 'for each', audience: people('table'), each: true }
-  if (r < 0.93) return { said: pt ? `pra ${a.name}` : `for ${a.name}`, audience: people('people', [a.id]), each: false }
-  return { said: pt ? `pra ${a.name} e ${b.name}` : `for ${a.name} and ${b.name}`, audience: people('people', [a.id, b.id]), each: false }
+  if (item.alcohol === 'alcoholic' && r < 0.6) return { said: w.drinkers, audience: people('drinkers'), each: false }
+  if (item.alcohol === 'none' && item.drink && r < 0.4) return { said: w.others, audience: people('nonDrinkers'), each: false }
+  if (r < 0.65) return { said: pick(rand, w.table), audience: people('table'), each: false }
+  if (r < 0.75) return { said: w.except(a.name), audience: people('table', [], [a.id]), each: false }
+  if (r < 0.82) return { said: w.each, audience: people('table'), each: true }
+  if (r < 0.93) return { said: `${w.to} ${a.name}`, audience: people('people', [a.id]), each: false }
+  return { said: `${w.to} ${a.name} ${w.and} ${b.name}`, audience: people('people', [a.id, b.id]), each: false }
 }
 
 export function phrase(rand: Rand, venue: Venue, table: readonly Person[]): Phrase {
-  const l = rand() < 0.75 ? 'pt' : 'en'
+  const spoken = rand()
+  const l: Locale = spoken < 0.6 ? 'pt' : spoken < 0.8 ? 'en' : 'es'
   const chosen = shuffle(rand, venue.items).slice(0, 2 + Math.floor(rand() * 3))
   const wanted: Wanted[] = []
   let typos = 0
@@ -78,6 +88,6 @@ export function phrase(rand: Rand, venue: Venue, table: readonly Person[]): Phra
     wanted.push({ item: item.id, qty, each, audience })
     return `${qty ? `${COUNT[l][qty]} ` : ''}${name} ${said}`
   })
-  const open = pick(rand, l === 'pt' ? ['', 'Quero ', 'Manda ', 'Vamos pedir '] : ['', 'I want ', 'Can we get '])
+  const open = pick(rand, SAY[l].open)
   return { text: `${open}${parts.join('. ')}`, wanted, typos }
 }

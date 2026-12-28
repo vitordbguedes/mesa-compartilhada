@@ -42,7 +42,7 @@ export function tokenize(text: string): Token[] {
   })
 }
 
-/** Singulares possíveis. O plural em português e inglês é ambíguo ("ceviches", "flores"), então guarda as duas hipóteses. */
+/** Singulares possíveis. O plural é ambíguo ("ceviches", "flores", "pasteles"), então guarda as duas hipóteses. */
 export function stems(w: string): string[] {
   if (w.length <= 3 || !w.endsWith('s') || w.endsWith('ss')) return [w]
   if (w.endsWith('oes') || w.endsWith('aes')) return [`${w.slice(0, -3)}ao`]
@@ -50,7 +50,7 @@ export function stems(w: string): string[] {
   if (w.endsWith('eis')) return [`${w.slice(0, -3)}el`, w.slice(0, -1)]
   if (w.endsWith('ies')) return [w.slice(0, -1), `${w.slice(0, -3)}y`]
   if (w.endsWith('ns')) return [`${w.slice(0, -2)}m`, w.slice(0, -1)]
-  if (/(r|z|ch|sh|x)es$/.test(w)) return [w.slice(0, -1), w.slice(0, -2)]
+  if (/(r|z|ch|sh|x|l|n|d)es$/.test(w)) return [w.slice(0, -1), w.slice(0, -2)]
   return [w.slice(0, -1)]
 }
 
