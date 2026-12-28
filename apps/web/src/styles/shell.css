@@ -75,11 +75,15 @@
   }
 }
 @media (max-width: 379px) {
+  .bar {
+    column-gap: 8px;
+  }
   .bar .project {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
   }
   .languages button {
-    min-width: 32px;
+    min-width: 30px;
+    padding: 0;
   }
   .bar nav {
     gap: 14px;

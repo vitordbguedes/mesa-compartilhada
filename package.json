@@ -1,6 +1,6 @@
 {
   "name": "mesa-compartilhada",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Motor de decisão para pedidos em grupo: cada pessoa come o que pode, a conta fecha no centavo e a cozinha recebe o aviso certo.",
   "license": "SEE LICENSE IN LICENSE",

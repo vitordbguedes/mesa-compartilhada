@@ -1,0 +1,56 @@
+name: Verificação
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tipos
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Regras, privacidade, conta e leitura
+        run: npm test
+      - name: 1.000 mesas e 6.500 pedidos
+        run: npm run simulate -- --check
+      - name: Avaliação da leitura
+        run: npm run eval -- --check
+      - name: Documentação das regras em dia
+        run: npm run docs:rules -- --check
+      - name: Build do site
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          path: apps/web/dist
+
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: verificar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,66 @@
+{
+  "slug": "mesa-compartilhada",
+  "nome": "A mesa compartilhada",
+  "estado": "prototipo",
+  "periodo": "dezembro de 2026",
+  "frase": {
+    "pt": "Uma pessoa pede pela mesa inteira, e ninguém recebe o que não pode comer.",
+    "en": "One person orders for the whole table, and nobody is served what they can't eat.",
+    "es": "Una persona pide por toda la mesa, y nadie recibe lo que no puede comer.",
+    "it": "Una persona ordina per tutto il tavolo, e nessuno riceve ciò che non può mangiare.",
+    "fr": "Une personne commande pour toute la table, et personne ne reçoit ce qu'elle ne peut pas manger."
+  },
+  "aviso": {
+    "pt": "Conceito independente, não oficial. O Comer Fora é um produto do iFood.",
+    "en": "Independent concept, not official. Comer Fora is an iFood product.",
+    "es": "Concepto independiente, no oficial. Comer Fora es un producto de iFood.",
+    "it": "Progetto indipendente, non ufficiale. Comer Fora è un prodotto di iFood.",
+    "fr": "Concept indépendant, non officiel. Comer Fora est un produit d'iFood."
+  },
+  "site": "https://vitordbguedes.github.io/mesa-compartilhada/",
+  "repo": "https://github.com/vitordbguedes/mesa-compartilhada",
+  "repo_publico": false,
+  "dados": "ficticios",
+  "numeros": [
+    {
+      "valor": "43",
+      "rotulo": {
+        "pt": "regras decidem quem recebe cada prato, sem modelo",
+        "en": "rules decide who gets each dish, with no model",
+        "es": "reglas deciden quién recibe cada plato, sin modelo",
+        "it": "regole decidono chi riceve ogni piatto, senza modello",
+        "fr": "règles décident qui reçoit chaque plat, sans modèle"
+      },
+      "fonte": "packages/core/src/rules.ts"
+    },
+    {
+      "valor": "6.500",
+      "rotulo": {
+        "pt": "pedidos simulados, nenhum prato travado entregue",
+        "en": "simulated orders, no locked dish served",
+        "es": "pedidos simulados, ningún plato bloqueado entregado",
+        "it": "ordini simulati, nessun piatto bloccato servito",
+        "fr": "commandes simulées, aucun plat bloqué servi"
+      },
+      "fonte": "evals/simulacao.json"
+    },
+    {
+      "valor": "115/122",
+      "rotulo": {
+        "pt": "frases lidas certo na primeira rodada, em três idiomas",
+        "en": "sentences read right on the first run, in three languages",
+        "es": "frases leídas bien en la primera ronda, en tres idiomas",
+        "it": "frasi lette correttamente al primo giro, in tre lingue",
+        "fr": "phrases bien lues au premier essai, en trois langues"
+      },
+      "fonte": "evals/primeira-rodada.json e evals/primeira-rodada-espanhol.json"
+    }
+  ],
+  "stack": [
+    "TypeScript",
+    "React",
+    "Vite",
+    "Vitest",
+    "fast-check"
+  ]
+}
