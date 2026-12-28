@@ -389,10 +389,10 @@
 .self-copy header > * + * {
   margin-top: 10px;
 }
-.who {
+.self-copy .who {
   display: block;
 }
-.who select {
+.self-copy .who select {
   width: 100%;
   max-width: 280px;
   min-height: 48px;
