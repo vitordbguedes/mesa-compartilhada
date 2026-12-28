@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react'
 import { itemById, SAMPLE_BAR, SAMPLE_HOME, VENUES, venueById, type Locale } from '@mesa/core'
 import { interpret, type Interpretation } from '@mesa/language'
 import first from '../../../../evals/primeira-rodada.json'
-import { DEV } from '../../../../evals/frases-ajuste.ts'
+import spanish from '../../../../evals/primeira-rodada-espanhol.json'
+import { HELD_OUT_ES } from '../../../../evals/frases-espanhol.ts'
 import { HELD_OUT } from '../../../../evals/frases-reservadas.ts'
 import { peopleOf, run } from '../../../../evals/score.ts'
-import { T, say, useLocale } from '../locale.tsx'
+import { htmlLang, T, say, useLocale } from '../locale.tsx'
 
 const CATEGORY: Record<string, { en: string; es: string }> = {
   simples: { en: 'simple', es: 'simple' },
@@ -41,29 +42,43 @@ function describe(read: Interpretation, l: Locale): string[] {
   ]
 }
 
+/** As frases em inglês são uma categoria do primeiro conjunto; as em espanhol são um conjunto à parte. */
+const langOf = (category: string, at: number): Locale => (at >= HELD_OUT.length ? 'es' : category === 'inglês' ? 'en' : 'pt')
+
+const right = first.exact.right + spanish.exact.right
+const total = first.exact.total + spanish.exact.total
+const mistakes = [...first.erros, ...spanish.erros]
+
 /** Cada frase da avaliação, lida agora, no navegador de quem visita. */
 export function Evaluation() {
   const { l, t } = useLocale()
-  const rows = useMemo(() => run([...HELD_OUT, ...DEV]), [])
+  const held = useMemo(() => run([...HELD_OUT, ...HELD_OUT_ES]).map((r, i) => ({ ...r, lang: langOf(r.category, i) })), [])
   const [category, setCategory] = useState('')
-  const [text, setText] = useState(l === 'pt' ? 'Dois chopes pro João e pra Thaís, e bolinho de bacalhau pra mesa, menos a Ayumi' : 'Two gins and tonic for Nina and Ruan, and cod fritters for the table except Ayumi')
+  const [lang, setLang] = useState<Locale | ''>('')
+  const [text, setText] = useState(
+    say(
+      l,
+      'Dois chopes pro João e pra Thaís, e bolinho de bacalhau pra mesa, menos a Ayumi',
+      'Two gins and tonic for Nina and Ruan, and cod fritters for the table except Ayumi',
+      'Dos gin tonics para Nina y Ruan, y buñuelos de bacalao para la mesa, menos Ayumi',
+    ),
+  )
   const [venueId, setVenue] = useState('quintal')
-  const read = interpret(text, venueById(venueId), peopleOf(venueId))
-  const held = rows.slice(0, HELD_OUT.length)
-  const shown = held.filter((r) => !category || r.category === category)
+  const read = interpret(text, venueById(venueId), peopleOf(venueId), l)
+  const shown = held.filter((r) => (!category || r.category === category) && (!lang || r.lang === lang))
   const categories = [...new Set(held.map((r) => r.category))]
 
   return (
     <main className="page">
       <header className="page-head">
         <h1>
-          <T pt={`${first.exact.right} de ${first.exact.total} frases certas na primeira rodada`} en={`${first.exact.right} of ${first.exact.total} sentences right on the first run`} es={`${first.exact.right} de ${first.exact.total} frases correctas en la primera ronda`} />
+          <T pt={`${right} de ${total} frases certas na primeira rodada`} en={`${right} of ${total} sentences right on the first run`} es={`${right} de ${total} frases correctas en la primera ronda`} />
         </h1>
         <p>
           <T
-            pt="As frases foram escritas e guardadas no repositório antes de o interpretador existir. Uma frase só conta como certa se todos os pratos, quantidades e destinos saírem certos. Depois da primeira rodada os erros foram corrigidos, então hoje o conjunto só serve para avisar se algo piorar."
-            en="The sentences were written and committed before the interpreter existed. A sentence only counts as right if every dish, quantity and audience comes out right. After the first run the mistakes were fixed, so today the set only serves to warn if something gets worse."
-            es="Las frases se escribieron y se guardaron en el repositorio antes de que existiera el intérprete. Una frase solo cuenta como correcta si todos los platos, cantidades y destinos salen bien. Después de la primera ronda se corrigieron los errores, así que hoy el conjunto solo sirve para avisar si algo empeora."
+            pt={`As frases foram escritas e guardadas no repositório antes de o código saber lê-las. Em português e inglês foram ${first.exact.right} de ${first.exact.total}; em espanhol, que veio depois, ${spanish.exact.right} de ${spanish.exact.total}. Uma frase só conta como certa se todos os pratos, quantidades e destinos saírem certos. Depois da primeira rodada os erros foram corrigidos, então hoje o conjunto só serve para avisar se algo piorar.`}
+            en={`The sentences were written and committed before the code could read them. Portuguese and English got ${first.exact.right} of ${first.exact.total}; Spanish, which came later, got ${spanish.exact.right} of ${spanish.exact.total}. A sentence only counts as right if every dish, quantity and audience comes out right. After the first run the mistakes were fixed, so today the set only serves to warn if something gets worse.`}
+            es={`Las frases se escribieron y se guardaron en el repositorio antes de que el código supiera leerlas. En portugués e inglés fueron ${first.exact.right} de ${first.exact.total}; en español, que vino después, ${spanish.exact.right} de ${spanish.exact.total}. Una frase solo cuenta como correcta si todos los platos, cantidades y destinos salen bien. Después de la primera ronda se corrigieron los errores, así que hoy el conjunto solo sirve para avisar si algo empeora.`}
           />
         </p>
       </header>
@@ -106,18 +121,11 @@ export function Evaluation() {
           <T pt="Na mesa: " en="At the table: " es="En la mesa: " />
           {peopleOf(venueId).map((p) => p.name).join(', ')}.
         </p>
-        <p className="note">
-          <T
-            pt="A leitura do pedido entende português e inglês. A interface também está em espanhol."
-            en="Order reading understands Portuguese and English. The interface is also in Spanish."
-            es="La lectura del pedido entiende portugués e inglés. La interfaz también está en español."
-          />
-        </p>
       </section>
 
       <section>
         <h2>
-          <T pt="Os cinco erros da primeira rodada" en="The five mistakes of the first run" es="Los cinco errores de la primera ronda" />
+          <T pt={`Os ${mistakes.length} erros da primeira rodada`} en={`The ${mistakes.length} mistakes of the first run`} es={`Los ${mistakes.length} errores de la primera ronda`} />
         </h2>
         <div>
           <table className="levels">
@@ -135,7 +143,7 @@ export function Evaluation() {
               </tr>
             </thead>
             <tbody>
-              {first.erros.map((e) => (
+              {mistakes.map((e) => (
                 <tr key={e.text}>
                   <th scope="row">{e.text}</th>
                   <td data-label={say(l, 'O que foi lido', 'What was read', 'Lo que se leyó')}>{t(e.lido)}</td>
@@ -151,19 +159,32 @@ export function Evaluation() {
         <h2>
           <T pt="Todas as frases, lidas agora no seu navegador" en="Every sentence, read right now in your browser" es="Todas las frases, leídas ahora en su navegador" />
         </h2>
-        <label className="field narrow">
-          <span>
-            <T pt="Tipo" en="Kind" es="Tipo" />
-          </span>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">{say(l, 'Todos', 'All', 'Todos')}</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {l === 'pt' ? c : CATEGORY[c]?.[l] ?? c}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="filters">
+          <label className="field narrow">
+            <span>
+              <T pt="Idioma" en="Language" es="Idioma" />
+            </span>
+            <select value={lang} onChange={(e) => setLang(e.target.value as Locale | '')}>
+              <option value="">{say(l, 'Todos', 'All', 'Todos')}</option>
+              <option value="pt">Português</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+          <label className="field narrow">
+            <span>
+              <T pt="Tipo" en="Kind" es="Tipo" />
+            </span>
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="">{say(l, 'Todos', 'All', 'Todos')}</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {l === 'pt' ? c : CATEGORY[c]?.[l] ?? c}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
         <div>
           <table className="levels phrases">
             <thead>
@@ -182,7 +203,7 @@ export function Evaluation() {
             <tbody>
               {shown.map((r) => (
                 <tr key={r.venue + r.text}>
-                  <th scope="row" lang={r.category === 'inglês' ? 'en' : 'pt-BR'}>
+                  <th scope="row" lang={htmlLang(r.lang)}>
                     {r.text}
                   </th>
                   <td>

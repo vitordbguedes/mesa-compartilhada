@@ -1,46 +1,58 @@
-import { PORTFOLIO, T } from '../locale.tsx'
+import type { Text } from '@mesa/core'
+import { portfolio, T, useLocale } from '../locale.tsx'
 
 const LINKEDIN = 'https://www.linkedin.com/in/vitormbguedes'
 
-/** Lettering da assinatura, igual ao do portfólio: V em itálico, "itor" reto e a estrela azul. */
-export function SigMark({ full = false }: { full?: boolean }) {
+const BY: Text = { pt: 'Projeto de Vitor Guedes', en: 'A project by Vitor Guedes', es: 'Proyecto de Vitor Guedes' }
+
+/** Símbolo de autoria: as iniciais V e G em um disco. O desenho é o mesmo em todos os projetos. */
+export function Mark() {
   return (
-    <span className="sig-mark">
-      <i>V</i>itor{full && ' Guedes'}
-      <sup aria-hidden="true">✦</sup>
-    </span>
+    <svg className="mark" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+      <path d="M25.91 8.48A48 48 0 0 1 74.09 8.48L50.00 67.83ZM18.87 13.47L50.00 90.17L62.98 58.20L97.29 58.20A48 48 0 1 1 18.87 13.47ZM81.13 13.47A48 48 0 0 1 98.00 49.80L66.38 49.80Z" />
+    </svg>
   )
 }
 
-export function ByLine() {
+/** No topo: símbolo e nome, que voltam ao portfólio. No celular fica só o símbolo. */
+export function Author() {
+  const { l, t } = useLocale()
   return (
-    <a className="byline" href={PORTFOLIO} target="_blank" rel="noopener">
-      <T pt="por" en="by" es="de" /> <SigMark />
+    <a className="author" href={portfolio(l)} aria-label={t(BY)}>
+      <Mark />
+      <span>Vitor Guedes</span>
     </a>
   )
 }
 
-/** Faixa de autoria no fim de cada página: selo, copyright e os links do autor. */
-export function Seal() {
+/** Ao lado do título do projeto. */
+export function ByLine() {
+  const { t } = useLocale()
   return (
-    <div className="selo">
-      <a className="selo-sig" href={PORTFOLIO} target="_blank" rel="noopener">
-        <SigMark full />
+    <p className="byline">
+      <Mark />
+      {t(BY)}
+    </p>
+  )
+}
+
+/** Faixa de autoria no fim de cada página. */
+export function Seal() {
+  const { l } = useLocale()
+  return (
+    <div className="autoria">
+      <a className="author" href={portfolio(l)}>
+        <Mark />
+        <span>Vitor Guedes</span>
       </a>
-      <p className="selo-copy">
-        <T
-          pt="© 2026 Vitor Guedes · A mesa compartilhada, projeto autoral. Todos os direitos reservados."
-          en="© 2026 Vitor Guedes · A mesa compartilhada, an original project. All rights reserved."
-          es="© 2026 Vitor Guedes · A mesa compartilhada, proyecto de autoría propia. Todos los derechos reservados."
-        />
+      <p>
+        <T pt="© 2026 Vitor Guedes. Todos os direitos reservados." en="© 2026 Vitor Guedes. All rights reserved." es="© 2026 Vitor Guedes. Todos los derechos reservados." />
       </p>
-      <p className="selo-links">
-        <a href={PORTFOLIO} target="_blank" rel="noopener">
-          <T pt="Portfólio" en="Portfolio" es="Portafolio" /> <span aria-hidden="true">↗</span>
+      <p className="autoria-links">
+        <a href={portfolio(l)}>
+          <T pt="Portfólio" en="Portfolio" es="Portafolio" />
         </a>
-        <a href={LINKEDIN} target="_blank" rel="noopener">
-          LinkedIn <span aria-hidden="true">↗</span>
-        </a>
+        <a href={LINKEDIN}>LinkedIn</a>
       </p>
     </div>
   )

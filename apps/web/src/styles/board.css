@@ -11,6 +11,9 @@
   line-height: 1.04;
   letter-spacing: -0.02em;
 }
+.opening .byline {
+  margin-bottom: 8px;
+}
 
 /* ---------- pedido ---------- */
 .order {
@@ -497,8 +500,8 @@
 @media (max-width: 819px) {
   .opening {
     grid-template-columns: minmax(0, 1fr);
-    padding-top: 28px;
-    gap: 14px;
+    padding: 20px var(--gutter) 16px;
+    gap: 12px;
   }
   .order form button {
     min-width: 88px;
@@ -517,13 +520,17 @@
   .examples span {
     padding: 8px 0;
   }
+  /* a mesa precisa aparecer cedo: na tela pequena ficam dois exemplos */
+  .examples button:nth-of-type(3):not(.quiet) {
+    display: none;
+  }
   /* até três pratos cabem na tela; do quarto em diante a mesa corre de lado e os nomes ficam */
   .board-scroll {
     overflow-x: auto;
   }
   .board-down {
     table-layout: fixed;
-    min-width: calc(var(--gutter) + 92px + var(--dishes) * 84px);
+    min-width: calc(var(--gutter) + 92px + var(--dishes) * 69px);
   }
   .board-down tbody th,
   .board-down thead td {

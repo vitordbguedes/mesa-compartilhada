@@ -10,12 +10,12 @@ export const FIRST: Record<Scene, Record<Locale, string>> = {
   bar: {
     pt: 'Camarão ao alho pra mesa, balde de cerveja pra quem bebe e uma cerveja 0,0% pro Wesley',
     en: 'Garlic shrimp for the table, a bucket of beer for those who drink and a 0.0% beer for Wesley',
-    es: 'Garlic shrimp for the table, a bucket of beer for those who drink and a 0.0% beer for Wesley',
+    es: 'Gambas al ajillo para la mesa, cubo de cerveza para quien bebe y una cerveza 0,0% para Wesley',
   },
   home: {
     pt: 'Mezze e falafel pra mesa, uma lata de cola zero pra Rosa e água com gás pra quem não bebe',
     en: 'Mezze and falafel for the table, one cola zero for Rosa and sparkling water for those who do not drink',
-    es: 'Mezze and falafel for the table, one cola zero for Rosa and sparkling water for those who do not drink',
+    es: 'Mezze y falafel para la mesa, una cola zero en lata para Rosa y agua con gas para quien no bebe',
   },
 }
 const FIRST_VENUE: Record<Scene, string> = { bar: 'quintal', home: 'libano' }
@@ -37,7 +37,7 @@ export interface TableState {
 }
 
 export type Action =
-  | { do: 'say'; text: string }
+  | { do: 'say'; text: string; locale: Locale }
   | { do: 'add'; item: string }
   | { do: 'drop'; line: string }
   | { do: 'qty'; line: string; qty: number }
@@ -56,8 +56,8 @@ export type Action =
 
 const blank = (venue: string, scene: Scene): Order => ({ venue, scene, lines: [], tip: scene === 'bar' ? 10 : 0 })
 
-function say(state: TableState, text: string): TableState {
-  const reading = interpret(text, venueById(state.order.venue), state.people)
+function say(state: TableState, text: string, locale: Locale): TableState {
+  const reading = interpret(text, venueById(state.order.venue), state.people, locale)
   const before = new Set(state.order.lines.map((l) => l.id))
   const { order } = apply(state.order, reading, state.people, state.hostId)
   return { ...state, order, said: { text, reading, lines: order.lines.filter((l) => !before.has(l.id)).map((l) => l.id) } }
@@ -73,7 +73,7 @@ export function opening(scene: Scene, locale: Locale): TableState {
     said: null,
     selected: scene === 'bar' ? 'ayumi' : 'livia',
   }
-  return say(start, FIRST[scene][locale])
+  return say(start, FIRST[scene][locale], locale)
 }
 
 const line = (state: TableState, id: string, change: (l: Order['lines'][number]) => Order['lines'][number]): TableState => ({
@@ -84,7 +84,7 @@ const line = (state: TableState, id: string, change: (l: Order['lines'][number])
 export function reduce(state: TableState, a: Action): TableState {
   switch (a.do) {
     case 'say':
-      return say(state, a.text)
+      return say(state, a.text, a.locale)
     case 'add': {
       const audience = state.people.map((p) => p.id)
       const id = `l${state.order.lines.reduce((m, l) => Math.max(m, Number(l.id.slice(1)) || 0), 0) + 1}`

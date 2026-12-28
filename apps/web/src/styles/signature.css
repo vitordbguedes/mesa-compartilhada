@@ -1,0 +1,50 @@
+/* Símbolo de autoria: sempre na cor do texto, com um quarto da altura livre em volta. */
+.mark {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.autoria {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+}
+.autoria .author {
+  font-size: 1.0625rem;
+}
+.autoria p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.74);
+}
+.autoria-links {
+  display: flex;
+  gap: 24px;
+  margin-left: auto;
+}
+.autoria-links a {
+  padding: 6px 0;
+}
+@media (max-width: 819px) {
+  .autoria-links {
+    margin-left: 0;
+  }
+}

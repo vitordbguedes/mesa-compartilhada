@@ -3,7 +3,7 @@
   "tables": 1000,
   "orders": 6500,
   "checks": 13000,
-  "seatsChecked": 316781,
+  "seatsChecked": 316708,
   "violations": {
     "locked": 0,
     "withoutConsent": 0,
@@ -13,32 +13,32 @@
     "reasonLeaked": 0
   },
   "literal": {
-    "orders": 1946,
-    "plates": 3345,
+    "orders": 1944,
+    "plates": 3355,
     "byLevel": {
-      "allergy": 2344,
-      "law": 726,
-      "health": 275
+      "allergy": 2345,
+      "law": 732,
+      "health": 278
     }
   },
   "reading": {
     "clean": {
-      "right": 4903,
-      "total": 4903
+      "right": 4922,
+      "total": 4922
     },
     "typo": {
-      "right": 1536,
-      "total": 1597
+      "right": 1516,
+      "total": 1578
     }
   },
   "kitchen": {
-    "orders": 1377,
-    "questions": 2007
+    "orders": 1375,
+    "questions": 2005
   },
   "food": {
-    "ordersWithHungry": 5637,
-    "solvedByOne": 3884,
-    "solvedByMore": 617,
+    "ordersWithHungry": 5642,
+    "solvedByOne": 3885,
+    "solvedByMore": 621,
     "unsolved": 1136
   },
   "ranking": {

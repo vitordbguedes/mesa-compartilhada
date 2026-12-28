@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { decide, itemById, SAMPLE_BAR, SAMPLE_HOME, settle, venueById, VENUES, type Order } from '@mesa/core'
 import { apply, drinksAlcohol, interpret, resolveAudience, sanitize, type Interpretation } from '../src/index.ts'
 import { DEV } from '../../../evals/frases-ajuste.ts'
+import { HELD_OUT_ES } from '../../../evals/frases-espanhol.ts'
 import { HELD_OUT } from '../../../evals/frases-reservadas.ts'
 import { run } from '../../../evals/score.ts'
 
@@ -13,13 +14,13 @@ const who = (order: Order, item: string) => order.lines.find((l) => l.item === i
 
 describe('leitura do pedido', () => {
   it('continua acertando as frases de ajuste e as que já foram reservadas', () => {
-    expect(run([...DEV, ...HELD_OUT]).filter((r) => !r.exact).map((r) => `${r.text} → ${r.got}`)).toEqual([])
+    expect(run([...DEV, ...HELD_OUT, ...HELD_OUT_ES]).filter((r) => !r.exact).map((r) => `${r.text} → ${r.got}`)).toEqual([])
   })
 
   it('aguenta qualquer texto e só devolve item que existe no cardápio', () => {
     const word = fc.oneof(
       fc.string({ maxLength: 12 }),
-      fc.constantFrom('pra', 'menos', 'mesa', 'duas', 'e', ',', 'troca', 'por', 'cada', 'quem', 'bebe', 'não', 'João', 'cerveja', 'camarão', 'outro', '0,0%', 'instead', 'of', 'a'),
+      fc.constantFrom('pra', 'menos', 'mesa', 'duas', 'e', ',', 'troca', 'por', 'cada', 'para', 'la', 'quien', 'no', 'dos', 'gambas', '¿', 'quem', 'bebe', 'não', 'João', 'cerveja', 'camarão', 'outro', '0,0%', 'instead', 'of', 'a'),
     )
     fc.assert(
       fc.property(fc.array(word, { maxLength: 30 }), fc.constantFrom(...VENUES), (words, venue) => {
@@ -40,6 +41,27 @@ describe('leitura do pedido', () => {
     expect(read.intents).toEqual([])
     expect(read.unresolved.map((u) => u.reason)).toEqual(['item'])
     expect(interpret('Uma caipirinha pro Carlos', quintal, SAMPLE_BAR).unresolved).toMatchObject([{ text: 'Carlos', reason: 'person' }])
+  })
+})
+
+describe('idioma da frase', () => {
+  const items = (text: string, screen?: 'pt' | 'en' | 'es') => interpret(text, quintal, SAMPLE_BAR, screen).intents.map((x) => [x.item, x.qty, x.audience.kind])
+
+  it('a mesma palavra muda de sentido conforme o idioma', () => {
+    // "dos" é "dois" em espanhol e "de + os" em português; "no" é "não" ou "em + o"
+    expect(items('Dos aguas')).toEqual([['q-water', 2, 'unclear']])
+    expect(items('Agua para quien no bebe')).toEqual([['q-water', null, 'nonDrinkers']])
+    expect(items('Água no copo pra quem bebe')).toEqual([['q-water', null, 'drinkers']])
+  })
+
+  it('o idioma da tela só desempata: a frase em português vence na tela em espanhol', () => {
+    expect(items('Duas águas pra quem não bebe', 'es')).toEqual([['q-water', 2, 'nonDrinkers']])
+    expect(items('Two waters for those who do not drink', 'es')).toEqual([['q-water', 2, 'nonDrinkers']])
+  })
+
+  it('palavra que está em algum cardápio não vira outro prato por parecer com ele', () => {
+    for (const venue of VENUES)
+      for (const text of ['Fritas', 'Batata frita', 'Papas fritas']) expect(interpret(text, venue, SAMPLE_BAR).intents.map((x) => itemById(x.item).name.pt).filter((n) => /fruta/i.test(n))).toEqual([])
   })
 })
 

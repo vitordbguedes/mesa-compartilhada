@@ -54,7 +54,7 @@ export const HELD_OUT_ES: Case[] = [
   // digitação e fala
   ['digitação', 'quintal', 'gambas al ajiyo para la meza', '_ q-garlic-shrimp @mesa'],
   ['digitação', 'quintal', 'dos servezas para wesly', '2 q-long-neck @wesley'],
-  ['fala', 'quintal', 'Oye, ponme una caipirinha y, bueno, unas patatas para la mesa', '1 q-caipirinha @-; _ q-potatoes @mesa'],
+  ['fala', 'quintal', 'Oye, ponme una caipirinha y, bueno, unas patatas para la mesa', '1 q-caipirinha @mesa; _ q-potatoes @mesa'],
   ['fala', 'quintal', 'Hola, buenas noches, ¿nos traes dos lasañas a la boloñesa, por favor?', '2 q-lasagna @-'],
 
   // fora do cardápio

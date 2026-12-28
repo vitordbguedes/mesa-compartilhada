@@ -3,21 +3,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>A mesa compartilhada, Vitor Guedes</title>
+    <title>A mesa compartilhada, por Vitor Guedes</title>
     <meta name="description" content="Protótipo de pedido em grupo para restaurante. Uma pessoa pede pela mesa, 43 regras decidem quem fica em cada prato, a cozinha recebe o aviso de alergia e a conta sai dividida." />
     <meta property="og:title" content="A mesa compartilhada" />
     <meta property="og:description" content="Uma pessoa pede por doze. Ninguém recebe o que não pode comer." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="./capa.png" />
+    <meta property="og:url" content="https://vitordbguedes.github.io/mesa-compartilhada/" />
+    <meta property="og:image" content="https://vitordbguedes.github.io/mesa-compartilhada/capa.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="author" content="Vitor Guedes" />
     <meta name="copyright" content="© 2026 Vitor Guedes" />
     <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href="https://vitordbguedes.github.io/mesa-compartilhada/" />
     <link rel="icon" href="./icone.svg" type="image/svg+xml" />
-    <link rel="preload" href="/src/fonts/instrument-serif/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/src/fonts/instrument-serif/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      .wait #root { visibility: hidden }
+    </style>
+    <script>
+      // a capa gravada é a portuguesa: em outro idioma ou página, espera o código para não piscar
+      try {
+        const lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('vg-lang') || 'pt'
+        if (lang !== 'pt' || location.hash.startsWith('#/m') || location.hash.startsWith('#/r') || location.hash.startsWith('#/a')) document.documentElement.classList.add('wait')
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Esta página mostra um exemplo pronto. Para pedir e mexer na mesa, ligue o JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -7,7 +7,7 @@ import { useTable } from '../table.tsx'
 const TRY: Record<Locale, string[]> = {
   pt: ['Troca o camarão por frango a passarinho', 'Dois nhoques pra Marina e pro João', 'Uma feijoada pra mesa'],
   en: ['Swap the shrimp for fried chicken', 'Two gnocchi for Marina and João', 'Feijoada for the table'],
-  es: ['Swap the shrimp for fried chicken', 'Two gnocchi for Marina and João', 'Feijoada for the table'],
+  es: ['Cambia las gambas por pollo frito', 'Dos ñoquis para Marina y João', 'Una paella para la mesa'],
 }
 
 /** O campo do pedido. Uma frase por vez, como em uma conversa. */
@@ -17,7 +17,7 @@ export function OrderField({ examples = TRY }: { examples?: Record<Locale, strin
   const [text, setText] = useState('')
   const sayOrder = (s: string) => {
     if (!s.trim()) return
-    act({ do: 'say', text: s.trim() })
+    act({ do: 'say', text: s.trim(), locale: l })
     setText('')
   }
   return (
@@ -35,7 +35,7 @@ export function OrderField({ examples = TRY }: { examples?: Record<Locale, strin
           id="pedido"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={say(l, 'Escreva como você falaria', 'Write it the way you would say it', 'Escríbalo como lo diría, en portugués o inglés')}
+          placeholder={say(l, 'Escreva como você falaria', 'Write it the way you would say it', 'Escríbalo como lo diría')}
           autoComplete="off"
           enterKeyHint="send"
           maxLength={240}
@@ -63,13 +63,6 @@ export function OrderField({ examples = TRY }: { examples?: Record<Locale, strin
             <T pt="Voltar ao começo" en="Start over" es="Volver al inicio" />
           </button>
         )}
-      </p>
-      <p className="note">
-        <T
-          pt="A leitura do pedido entende português e inglês. A interface também está em espanhol."
-          en="Order reading understands Portuguese and English. The interface is also in Spanish."
-          es="La lectura del pedido entiende portugués e inglés. La interfaz también está en español."
-        />
       </p>
     </div>
   )

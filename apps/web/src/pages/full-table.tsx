@@ -14,12 +14,12 @@ const TRY: Record<Scene, Record<Locale, string[]>> = {
   bar: {
     pt: ['Duas porções de batata rústica pra mesa, menos o Ruan', 'Uma água pra cada um', 'Tira o balde'],
     en: ['Two rustic potatoes for the table except Ruan', 'One water for each', 'Remove the bucket'],
-    es: ['Two rustic potatoes for the table except Ruan', 'One water for each', 'Remove the bucket'],
+    es: ['Dos patatas rústicas para la mesa, menos Ruan', 'Un agua para cada uno', 'Quita el cubo'],
   },
   home: {
     pt: ['Dois homus pra mesa', 'Uma esfiha de carne pra cada um', 'Tira o mezze'],
     en: ['Two hummus for the table', 'One beef pie for each', 'Remove the mezze'],
-    es: ['Two hummus for the table', 'One beef pie for each', 'Remove the mezze'],
+    es: ['Dos hummus para la mesa', 'Una esfiha de carne para cada uno', 'Quita el mezze'],
   },
 }
 

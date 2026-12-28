@@ -1,0 +1,86 @@
+{
+  "commit": "9c1dda3",
+  "data": "2026-12-28",
+  "exact": {
+    "right": 38,
+    "total": 40
+  },
+  "items": {
+    "right": 39,
+    "total": 40
+  },
+  "qty": {
+    "right": 40,
+    "total": 40
+  },
+  "audience": {
+    "right": 39,
+    "total": 40
+  },
+  "byCategory": {
+    "simples": {
+      "right": 6,
+      "total": 7
+    },
+    "quantidade": {
+      "right": 7,
+      "total": 7
+    },
+    "pessoas": {
+      "right": 6,
+      "total": 6
+    },
+    "grupos": {
+      "right": 4,
+      "total": 4
+    },
+    "exceções": {
+      "right": 5,
+      "total": 5
+    },
+    "mudanças": {
+      "right": 4,
+      "total": 4
+    },
+    "digitação": {
+      "right": 2,
+      "total": 2
+    },
+    "fala": {
+      "right": 1,
+      "total": 2
+    },
+    "fora do cardápio": {
+      "right": 3,
+      "total": 3
+    }
+  },
+  "erros": [
+    {
+      "text": "Edamame y setas a la mantequilla para picar",
+      "lido": {
+        "pt": "os dois pratos certos para a mesa, e avisou que não achou “mantequilla”",
+        "en": "both dishes right for the table, and a warning that it could not find “mantequilla”",
+        "es": "los dos platos correctos para la mesa, y avisó que no encontró “mantequilla”"
+      },
+      "causa": {
+        "pt": "o apelido “setas” casou sozinho e deixou o resto do nome sobrando",
+        "en": "the nickname “setas” matched on its own and left the rest of the name behind",
+        "es": "el apodo “setas” coincidió solo y dejó sobrando el resto del nombre"
+      }
+    },
+    {
+      "text": "Oye, ponme una caipirinha y, bueno, unas patatas para la mesa",
+      "lido": {
+        "pt": "caipirinha e batata para a mesa",
+        "en": "caipirinha and potatoes for the table",
+        "es": "caipirinha y patatas para la mesa"
+      },
+      "causa": {
+        "pt": "erro do gabarito: “para la mesa” vale para tudo o que estava em aberto, como já valia em português",
+        "en": "mistake in the answer key: “para la mesa” covers everything still open, as it already did in Portuguese",
+        "es": "error de la clave: “para la mesa” vale para todo lo que estaba abierto, como ya valía en portugués"
+      }
+    }
+  ]
+}

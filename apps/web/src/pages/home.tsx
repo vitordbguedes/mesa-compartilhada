@@ -1,5 +1,6 @@
 import { LEVEL, RULES, VENUES, type Level, type Text } from '@mesa/core'
 import first from '../../../../evals/primeira-rodada.json'
+import firstSpanish from '../../../../evals/primeira-rodada-espanhol.json'
 import simulation from '../../../../evals/simulacao.json'
 import { REPO } from '../app.tsx'
 import { T, say, useLocale } from '../locale.tsx'
@@ -13,6 +14,7 @@ import { PilotSize } from '../parts/pilot.tsx'
 import { Ranking } from '../parts/ranking.tsx'
 import { Sabotage } from '../parts/sabotage.tsx'
 import { Section, Source } from '../parts/section.tsx'
+import { ByLine } from '../parts/signature.tsx'
 import { SelfCopy } from '../parts/self.tsx'
 
 export function Home() {
@@ -44,13 +46,16 @@ function Opening() {
         <h1>
           <T pt={<>Uma pessoa pede por doze. <br />Ninguém recebe o que não pode comer.</>} en={<>One person orders for twelve. <br />Nobody is served what they can’t eat.</>} es={<>Una persona pide por doce. <br />Nadie recibe lo que no puede comer.</>} />
         </h1>
-        <p>
-          <T
-            pt="Protótipo de pedido em grupo para restaurante. Você escreve como fala, 43 regras decidem quem fica em cada prato, a cozinha recebe o aviso de alergia e a conta sai dividida."
-            en="A prototype for group ordering in restaurants. You write the way you speak, 43 rules decide who is on each dish, the kitchen gets the allergy warning and the bill comes out split."
-            es="Prototipo de pedido en grupo para restaurante. Usted escribe como habla, 43 reglas deciden quién queda en cada plato, la cocina recibe el aviso de alergia y la cuenta sale dividida."
-          />
-        </p>
+        <div>
+          <ByLine />
+          <p>
+            <T
+              pt="Protótipo com dados fictícios. Você escreve como fala, 43 regras decidem quem fica em cada prato, a cozinha recebe o aviso de alergia e a conta sai dividida."
+              en="A prototype with fictional data. You write the way you speak, 43 rules decide who is on each dish, the kitchen gets the allergy warning and the bill comes out split."
+              es="Prototipo con datos ficticios. Usted escribe como habla, 43 reglas deciden quién queda en cada plato, la cocina recibe el aviso de alergia y la cuenta sale dividida."
+            />
+          </p>
+        </div>
       </div>
       <OrderField />
       <Reading />
@@ -365,6 +370,7 @@ function Evidence() {
   const { number, l } = useLocale()
   const items = VENUES.reduce((n, v) => n + v.items.length, 0)
   const literal = Math.round((simulation.literal.orders / simulation.orders) * 100)
+  const read = { right: first.exact.right + firstSpanish.exact.right, total: first.exact.total + firstSpanish.exact.total, wrong: first.erros.length + firstSpanish.erros.length }
   const rows: { what: Text; got: Text; run?: string }[] = [
     {
       what: { pt: `As ${RULES.length} regras contra os ${items} pratos`, en: `The ${RULES.length} rules against all ${items} dishes`, es: `Las ${RULES.length} reglas contra los ${items} platos` },
@@ -382,8 +388,8 @@ function Evidence() {
       run: 'npm run simulate',
     },
     {
-      what: { pt: `Leitura de ${first.exact.total} frases escritas antes de o interpretador existir`, en: `Reading ${first.exact.total} sentences written before the interpreter existed`, es: `Lectura de ${first.exact.total} frases escritas antes de que existiera el intérprete` },
-      got: { pt: `${first.exact.right} certas na primeira rodada. Os ${first.erros.length} erros e a causa de cada um estão publicados.`, en: `${first.exact.right} right on the first run. The ${first.erros.length} mistakes and their causes are published.`, es: `${first.exact.right} correctas en la primera ronda. Los ${first.erros.length} errores y la causa de cada uno están publicados.` },
+      what: { pt: `Leitura de ${read.total} frases guardadas antes de o código saber lê-las`, en: `Reading ${read.total} sentences saved before the code could read them`, es: `Lectura de ${read.total} frases guardadas antes de que el código supiera leerlas` },
+      got: { pt: `${read.right} certas na primeira rodada, em português, inglês e espanhol. Os ${read.wrong} erros e a causa de cada um estão publicados.`, en: `${read.right} right on the first run, in Portuguese, English and Spanish. The ${read.wrong} mistakes and their causes are published.`, es: `${read.right} correctas en la primera ronda, en portugués, inglés y español. Los ${read.wrong} errores y la causa de cada uno están publicados.` },
       run: 'npm run eval',
     },
     { what: { pt: 'Com pessoas pedindo de verdade, em um restaurante de verdade', en: 'With real people ordering, in a real restaurant', es: 'Con personas pidiendo de verdad, en un restaurante de verdad' }, got: { pt: 'Ainda não testei.', en: 'Not tested yet.', es: 'Todavía no lo he probado.' } },
@@ -497,9 +503,9 @@ function Limits() {
           </li>
           <li>
             <T
-              pt="A leitura entende pedido direto, em português e inglês. Ironia, indireta e gíria regional ainda passam batido. A interface está em português, inglês e espanhol."
-              en="The reading understands direct orders, in Portuguese and English. Irony, hints and regional slang still go unnoticed. The interface is in Portuguese, English and Spanish."
-              es="La lectura entiende pedidos directos, en portugués e inglés. La ironía, la indirecta y la jerga regional todavía pasan desapercibidas. La interfaz está en portugués, inglés y español."
+              pt="A leitura entende pedido direto, em português, inglês e espanhol. Ironia, indireta e gíria regional ainda passam batido."
+              en="The reading understands direct orders, in Portuguese, English and Spanish. Irony, hints and regional slang still go unnoticed."
+              es="La lectura entiende pedidos directos, en portugués, inglés y español. La ironía, la indirecta y la jerga regional todavía pasan desapercibidas."
             />
           </li>
           <li>

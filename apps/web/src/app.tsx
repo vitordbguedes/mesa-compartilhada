@@ -1,12 +1,13 @@
+import { useEffect } from 'react'
 import { LocaleProvider, T, say, useLocale } from './locale.tsx'
-import { useRoute } from './route.ts'
+import { useRoute, useScroll, type Page } from './route.ts'
 import { TableProvider } from './table.tsx'
 import { Evaluation } from './pages/evaluation.tsx'
 import { FullTable } from './pages/full-table.tsx'
 import { Home } from './pages/home.tsx'
 import { Rules } from './pages/rules.tsx'
-import { ByLine, Seal } from './parts/signature.tsx'
-import type { Locale } from '@mesa/core'
+import { Author, Seal } from './parts/signature.tsx'
+import type { Locale, Text } from '@mesa/core'
 
 export const REPO = 'https://github.com/vitordbguedes/mesa-compartilhada'
 
@@ -20,10 +21,10 @@ function Bar() {
   )
   return (
     <header className="bar">
+      <Author />
       <a className="project" href="#/" aria-current={page === 'home' ? 'page' : undefined}>
         A mesa compartilhada
       </a>
-      <ByLine />
       <nav aria-label={say(l, 'Páginas do projeto', 'Project pages', 'Páginas del proyecto')}>
         {link('#/mesa', 'mesa', 'Mesa completa', 'Full table', 'Mesa completa')}
         {link('#/regras', 'regras', 'Regras', 'Rules', 'Reglas')}
@@ -51,18 +52,30 @@ export function App({ locale }: { locale?: Locale }) {
   )
 }
 
+const TITLE: Record<Page, Text> = {
+  home: { pt: 'A mesa compartilhada, por Vitor Guedes', en: 'A mesa compartilhada, by Vitor Guedes', es: 'A mesa compartilhada, por Vitor Guedes' },
+  mesa: { pt: 'Mesa completa, A mesa compartilhada', en: 'Full table, A mesa compartilhada', es: 'Mesa completa, A mesa compartilhada' },
+  regras: { pt: 'As 43 regras, A mesa compartilhada', en: 'The 43 rules, A mesa compartilhada', es: 'Las 43 reglas, A mesa compartilhada' },
+  avaliacao: { pt: 'Avaliação da leitura, A mesa compartilhada', en: 'Reading evaluation, A mesa compartilhada', es: 'Evaluación de la lectura, A mesa compartilhada' },
+}
+
 function Shell() {
-  const { l } = useLocale()
+  const { l, t } = useLocale()
+  const page = useRoute()
+  useScroll()
+  useEffect(() => {
+    document.title = t(TITLE[page])
+  }, [page, t])
   return (
     <TableProvider locale={l}>
       <Bar />
-      <Page />
+      <CurrentPage />
       <Foot />
     </TableProvider>
   )
 }
 
-function Page() {
+function CurrentPage() {
   const page = useRoute()
   if (page === 'mesa') return <FullTable />
   if (page === 'regras') return <Rules />
@@ -76,9 +89,9 @@ function Foot() {
       <div>
         <p>
           <T
-            pt="Projeto autoral de Vitor Guedes. Construído com Claude Code; a regra de negócio, a decisão de produto e a validação são minhas."
-            en="Personal project by Vitor Guedes. Built with Claude Code; the business rules, the product decisions and the validation are mine."
-            es="Proyecto personal de Vitor Guedes. Construido con Claude Code; las reglas de negocio, las decisiones de producto y la validación son mías."
+            pt="Construído com agentes de IA; a regra de negócio, a decisão de produto e a validação são minhas."
+            en="Built with AI agents; the business rules, the product decisions and the validation are mine."
+            es="Construido con agentes de IA; las reglas de negocio, las decisiones de producto y la validación son mías."
           />
         </p>
         <p>

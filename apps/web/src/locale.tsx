@@ -5,7 +5,8 @@ import type { Locale, Text } from '@mesa/core'
 type Site = 'pt' | 'en' | 'es' | 'it' | 'fr'
 const SITES: Site[] = ['pt', 'en', 'es', 'it', 'fr']
 const KEY = 'vg-lang'
-export const PORTFOLIO = 'https://vitordbguedes.github.io/vitor-guedes-portfolio/'
+/** O portfólio em português mora na raiz e os outros idiomas, em uma pasta com a sigla. */
+export const portfolio = (l: Locale) => `https://vitordbguedes.github.io/vitor-guedes-portfolio/${l === 'pt' ? '' : `${l}/`}`
 
 const asSite = (x: string | null): Site | null => SITES.find((s) => s === x) ?? null
 
@@ -21,6 +22,7 @@ function firstSite(): Site {
 }
 
 const asLocale = (site: Site): Locale => (site === 'pt' || site === 'es' ? site : 'en')
+export const firstLocale = () => asLocale(firstSite())
 
 export const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : l === 'es' ? 'es' : 'en')
 

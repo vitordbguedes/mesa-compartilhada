@@ -1086,3 +1086,9 @@ input[type='radio'] {
     margin: 0 12px;
   }
 }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
