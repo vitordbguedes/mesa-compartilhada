@@ -59,6 +59,7 @@
   "stack": [
     "TypeScript",
     "React",
+    "three.js",
     "Vite",
     "Vitest",
     "fast-check"

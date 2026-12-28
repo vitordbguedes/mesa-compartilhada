@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Locale } from '@mesa/core'
-import { decideAudience } from '../lib/reading.ts'
+import { explain } from '../lib/reading.ts'
 import { T, say, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
 
@@ -74,47 +74,9 @@ export function Reading() {
   const table = useTable()
   const { said, people, hostId, order } = table
   if (!said) return null
-  const { text, reading } = said
+  const { text } = said
 
-  const pieces: { from: number; to: number; kind: 'item' | 'who' | 'missing'; note: string }[] = []
-  for (const x of reading.intents) {
-    const [first, ...rest] = x.spans
-    const line = order.lines.find((o) => said.lines.includes(o.id) && o.item === x.item)
-    if (first) {
-      const qty = line?.qty ?? x.qty
-      const note =
-        x.op === 'remove'
-          ? say(l, 'sai do pedido', 'leaves the order', 'sale del pedido')
-          : x.each
-            ? say(l, 'um por pessoa', 'one each', 'uno por persona')
-            : x.qty === null
-              ? say(l, `calculei ${qty ?? 1}`, `worked out ${qty ?? 1}`, `calculé ${qty ?? 1}`)
-              : `${x.qty}`
-      pieces.push({ from: first[0], to: first[1], kind: 'item', note })
-    }
-    const who = decideAudience(x, people, hostId)
-    rest.forEach((s, i) => {
-      if (pieces.some((p) => p.from === s[0])) return
-      pieces.push({
-        from: s[0],
-        to: s[1],
-        kind: 'who',
-        note:
-          i === 0
-            ? say(l, `${who} ${who === 1 ? 'pessoa' : 'pessoas'}`, `${who} ${who === 1 ? 'person' : 'people'}`, `${who} ${who === 1 ? 'persona' : 'personas'}`)
-            : say(l, 'fica fora', 'left out', 'queda fuera'),
-      })
-    })
-  }
-  for (const u of reading.unresolved)
-    pieces.push({
-      from: u.span[0],
-      to: u.span[1],
-      kind: 'missing',
-      note: u.reason === 'person' ? say(l, 'não está na mesa', 'not at the table', 'no está en la mesa') : say(l, 'não está no cardápio', 'not on the menu', 'no está en el menú'),
-    })
-  pieces.sort((a, b) => a.from - b.from)
-
+  const pieces = explain(said, order, people, hostId, l)
   const out: React.ReactNode[] = []
   let at = 0
   for (const p of pieces) {

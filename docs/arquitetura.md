@@ -71,3 +71,5 @@ Português, inglês e espanhol passam pela mesma gramática. O espanhol tem as p
 ## O site
 
 React e Vite, sem servidor. As páginas moram em `#/mesa`, `#/regras` e `#/avaliacao`, então o mesmo build abre na raiz de um domínio ou dentro de uma pasta. O build grava a capa em português dentro do `index.html`, para o texto existir antes do JavaScript.
+
+A cena em 3D (`apps/web/src/scene`) recebe só dados já decididos: a frase, os pedaços lidos, as regras que agiram, as três vias e os totais da simulação. Ela não calcula nada do pedido. O three.js fica em um arquivo separado, baixado quando a seção se aproxima da tela, e a cena só desenha quando algo muda.

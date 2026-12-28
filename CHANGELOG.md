@@ -1,5 +1,10 @@
 # Histórico
 
+## 1.2.0, 28/12/2026
+
+- Cena em 3D depois da capa: o pedido que está na mesa vira papel e passa pela leitura, pelas 43 regras e pelas três vias, até os 6.500 pedidos da simulação. Muda junto com a frase, nas três línguas.
+- Quem pede menos movimento vê as mesmas etapas sem transição. Sem WebGL, ficam os textos e os números.
+
 ## 1.1.0, 28/12/2026
 
 - Lê pedidos em espanhol. Primeira rodada: 38 de 40 frases guardadas antes ([decisão 6](docs/decisoes/0006-espanhol-pela-gramatica-do-portugues.md)).

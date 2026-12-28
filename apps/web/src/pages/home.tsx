@@ -8,6 +8,7 @@ import { useTable } from '../table.tsx'
 import { useMedia } from '../use-media.ts'
 import { Board, HungryBelow, Legend } from '../parts/board.tsx'
 import { Fryer } from '../parts/fryer.tsx'
+import { Journey } from '../parts/journey.tsx'
 import { KitchenCopy, KitchenLine, KitchenSteps } from '../parts/kitchen.tsx'
 import { OrderField, Reading } from '../parts/order.tsx'
 import { PilotSize } from '../parts/pilot.tsx'
@@ -21,6 +22,7 @@ export function Home() {
   return (
     <main>
       <Opening />
+      <Journey />
       <Problem />
       <Copies />
       <Decision />
@@ -541,7 +543,7 @@ function Sheet() {
     [{ pt: 'Estado', en: 'Status', es: 'Estado' }, <T key="1" pt="Protótipo funcionando, sem usuários" en="Working prototype, no users" es="Prototipo funcionando, sin usuarios" />],
     [{ pt: 'Período', en: 'Period', es: 'Periodo' }, <T key="2" pt="Dezembro de 2026" en="December 2026" es="Diciembre de 2026" />],
     [{ pt: 'Papel', en: 'Role', es: 'Papel' }, <T key="3" pt="Ideia, regra de negócio, decisões de produto, textos e validação" en="Idea, business rules, product decisions, writing and validation" es="Idea, reglas de negocio, decisiones de producto, textos y validación" />],
-    [{ pt: 'Stack', en: 'Stack', es: 'Stack' }, 'TypeScript, React, Vite, Vitest, fast-check'],
+    [{ pt: 'Stack', en: 'Stack', es: 'Stack' }, 'TypeScript, React, three.js, Vite, Vitest, fast-check'],
     [{ pt: 'Dados', en: 'Data', es: 'Datos' }, <T key="5" pt="Fictícios: 10 restaurantes, 267 pratos, 20 pessoas e 1.000 mesas sorteadas" en="Fictional: 10 restaurants, 267 dishes, 20 people and 1,000 random tables" es="Ficticios: 10 restaurantes, 267 platos, 20 personas y 1.000 mesas sorteadas" />],
     [{ pt: 'Testes', en: 'Tests', es: 'Pruebas' }, <T key="6" pt="A cada envio de código: regras, privacidade, conta, leitura e os 6.500 pedidos" en="On every push: rules, privacy, bill, reading and the 6,500 orders" es="En cada envío de código: reglas, privacidad, cuenta, lectura y los 6.500 pedidos" />],
     [{ pt: 'Código', en: 'Code', es: 'Código' }, <a key="7" href={REPO}>{REPO.replace('https://', '')}</a>],
