@@ -3,6 +3,7 @@ name: Verificação
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -37,12 +38,13 @@ jobs:
       - name: Build do site
         run: npm run build
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.has_pages
         with:
           path: apps/web/dist
 
+  # só roda depois que o Pages estiver ligado no repositório
   publicar:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.has_pages
     needs: verificar
     runs-on: ubuntu-latest
     permissions:
