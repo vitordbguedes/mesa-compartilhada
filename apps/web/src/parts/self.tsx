@@ -1,4 +1,4 @@
-import { LEVEL, ruleById, type PayMethod } from '@mesa/core'
+import { ruleById, type PayMethod } from '@mesa/core'
 import { T, say, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
 
@@ -11,6 +11,14 @@ const MARK = {
   in: { pt: 'Você recebe', en: 'You get it', es: 'Usted lo recibe' },
   out: { pt: 'Você ficou fora', en: 'You are out', es: 'Usted quedó fuera' },
   asked: { pt: 'Falta a sua resposta', en: 'Waiting for you', es: 'Falta su respuesta' },
+} as const
+const KITCHEN = {
+  waiting: { pt: 'Falta a cozinha confirmar', en: 'Waiting for the kitchen', es: 'Falta que la cocina confirme' },
+  confirmed: { pt: 'Você recebe', en: 'You get it', es: 'Usted lo recibe' },
+} as const
+const KITCHEN_NOTE = {
+  waiting: { pt: 'O prato não leva o que você evita, mas divide equipamento com um que leva. Espere a resposta antes de comer.', en: 'The dish does not contain what you avoid, but shares equipment with one that does. Wait for the answer before eating.', es: 'El plato no lleva lo que usted evita, pero comparte equipo con uno que sí. Espere la respuesta antes de comer.' },
+  confirmed: { pt: 'A cozinha confirmou o preparo separado.', en: 'The kitchen confirmed separate preparation.', es: 'La cocina confirmó la preparación por separado.' },
 } as const
 
 /** 3ª via. O único lugar em que o motivo aparece. */
@@ -62,11 +70,12 @@ export function SelfCopy({ children }: { children?: React.ReactNode }) {
           </li>
         )}
         {view.lines.map((line) => (
-          <li key={line.id} className={line.mark}>
+          <li key={line.id} className={line.kitchen === 'waiting' ? 'waiting' : line.mark}>
             <p>
               <strong>{t(line.name)}</strong>
-              <span className="state">{t(MARK[line.mark])}</span>
+              <span className="state">{t(line.kitchen ? KITCHEN[line.kitchen] : MARK[line.mark])}</span>
             </p>
+            {line.kitchen && <p className="reason">{t(KITCHEN_NOTE[line.kitchen])}</p>}
             {line.reasons.map((r) => (
               <p key={r.pt} className="reason">
                 {t(r)}
@@ -143,5 +152,3 @@ export function SelfCopy({ children }: { children?: React.ReactNode }) {
     </section>
   )
 }
-
-export const levelName = (rule: string) => LEVEL[ruleById(rule).level]

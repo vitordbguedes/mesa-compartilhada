@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { decide, itemById, SAMPLE_BAR, settle, sizeFor, type Order, type Person, type Text } from '@mesa/core'
 import { T, say, useLocale } from '../locale.tsx'
+import { useMedia } from '../use-media.ts'
 import { Track } from './track.tsx'
 
 interface Fault {
@@ -65,19 +66,30 @@ export function Sabotage() {
   const seats = settle(order, people)[0]?.seats ?? {}
   const harmed = people.filter((p) => fault.audience.includes(p.id) && decide(p, item).verdict === 'lock')
   const last = people.findLastIndex((p) => fault.audience.includes(p.id))
-  const row = (obey: boolean) =>
-    people.map((p, i) => {
-      const asked = fault.audience.includes(p.id)
-      const bad = harmed.includes(p)
-      return (
-        <td key={`${fault.id}-${p.id}`} className={obey && bad ? 'harm' : undefined}>
-          <Track stop={!asked ? 'pass' : obey ? 'in' : (seats[p.id]?.mark ?? 'pass')} last={i === last} after={i > last} index={i} />
-          <span className="sr">
-            {!asked ? '' : obey ? (bad ? say(l, 'receberia o que não pode', 'would get what they cannot have', 'recibiría lo que no puede') : say(l, 'recebe', 'gets it', 'lo recibe')) : seats[p.id]?.mark === 'in' ? say(l, 'recebe', 'gets it', 'lo recibe') : say(l, 'fora', 'out', 'fuera')}
-          </span>
-        </td>
-      )
-    })
+  const down = useMedia('(max-width: 819px)')
+
+  const cell = (p: Person, i: number, obey: boolean) => {
+    const asked = fault.audience.includes(p.id)
+    const bad = obey && harmed.includes(p)
+    const mark = obey ? 'in' : (seats[p.id]?.mark ?? 'pass')
+    return (
+      <td key={`${fault.id}-${p.id}-${obey}`} className={bad ? 'harm' : undefined}>
+        <Track stop={asked ? mark : 'pass'} last={i === last} after={i > last} down={down} index={i} />
+        <span className="sr">
+          {!asked ? '' : bad ? say(l, 'receberia o que não pode', 'would get what they cannot have', 'recibiría lo que no puede') : mark === 'in' ? say(l, 'recebe', 'gets it', 'lo recibe') : say(l, 'fora', 'out', 'fuera')}
+        </span>
+      </td>
+    )
+  }
+  const versions = [
+    { obey: true, title: say(l, 'Se só obedecesse', 'If it just obeyed', 'Si solo obedeciera'), risk: harmed.length },
+    { obey: false, title: say(l, 'Com a regra', 'With the rule', 'Con la regla'), risk: 0 },
+  ]
+  const count = (risk: number) => (
+    <>
+      <strong>{risk}</strong> <T pt="em risco" en="at risk" es="en riesgo" />
+    </>
+  )
 
   return (
     <div className="sabotage">
@@ -102,7 +114,38 @@ export function Sabotage() {
           <dd>{t(fault.gave)}</dd>
         </div>
       </dl>
-      <div className="scroll">
+      {down ? (
+        <table className="versus versus-down">
+          <thead>
+            <tr>
+              <td />
+              {versions.map((v) => (
+                <th key={v.title} scope="col">
+                  {v.title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {people.map((p, i) => (
+              <tr key={p.id}>
+                <th scope="row">{p.name}</th>
+                {versions.map((v) => cell(p, i, v.obey))}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td />
+              {versions.map((v) => (
+                <td key={v.title} className="count">
+                  {count(v.risk)}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      ) : (
         <table className="versus">
           <thead>
             <tr>
@@ -116,27 +159,16 @@ export function Sabotage() {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row">
-                <T pt="Se só obedecesse" en="If it just obeyed" es="Si solo obedeciera" />
-              </th>
-              {row(true)}
-              <td className="count">
-                <strong>{harmed.length}</strong> <T pt="em risco" en="at risk" es="en riesgo" />
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">
-                <T pt="Com a regra" en="With the rule" es="Con la regla" />
-              </th>
-              {row(false)}
-              <td className="count">
-                <strong>0</strong> <T pt="em risco" en="at risk" es="en riesgo" />
-              </td>
-            </tr>
+            {versions.map((v) => (
+              <tr key={v.title}>
+                <th scope="row">{v.title}</th>
+                {people.map((p, i) => cell(p, i, v.obey))}
+                <td className="count">{count(v.risk)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
-      </div>
+      )}
       <p className="lesson">{t(fault.lesson)}</p>
     </div>
   )

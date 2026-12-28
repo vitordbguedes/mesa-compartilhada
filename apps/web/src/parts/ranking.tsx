@@ -11,6 +11,7 @@ export function Ranking() {
   const ranks = rankVenues('home', SAMPLE_HOME, by)
   const name = (id: string) => SAMPLE_HOME.find((p) => p.id === id)?.name ?? id
   const top = ranks[0]
+  const tip = (who: string[], n: number) => `${list(who.map(name), l)}: ${n} ${n === 1 ? say(l, 'prato', 'dish', 'plato') : say(l, 'pratos', 'dishes', 'platos')}`
   return (
     <figure className="ranking">
       <div className="faults" role="group" aria-label={say(l, 'Ordenar por', 'Sort by', 'Ordenar por')}>
@@ -67,8 +68,8 @@ export function Ranking() {
                         style={{ left: `${(n / MAX) * 100}%` }}
                         tabIndex={0}
                         role="img"
-                        aria-label={say(l, `${list(who.map(name), l)}: ${n} pratos`, `${list(who.map(name), l)}: ${n} dishes`, `${list(who.map(name), l)}: ${n} platos`)}
-                        data-tip={`${list(who.map(name), l)}: ${n} ${say(l, n === 1 ? 'prato' : 'pratos', n === 1 ? 'dish' : 'dishes', n === 1 ? 'plato' : 'platos')}`}
+                        aria-label={tip(who, n)}
+                        data-tip={tip(who, n)}
                       >
                         {who.length > 1 ? who.length : ''}
                       </span>

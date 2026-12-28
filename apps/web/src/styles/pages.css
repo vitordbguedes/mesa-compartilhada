@@ -31,6 +31,7 @@
 }
 .section-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-content: start;
 }
@@ -111,12 +112,21 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.levels.decision th:first-child {
+  width: 25%;
+}
+.levels.decision th:nth-child(2) {
+  width: 15%;
+}
+.levels.decision th:nth-child(3) {
+  width: 22%;
+}
+.levels.decision th:last-child {
+  width: 58px;
+}
 .levels td:last-child,
 .levels th:last-child {
   padding-right: 0;
-}
-.copies {
-  min-width: 640px;
 }
 .copies td,
 .copies th {
@@ -185,6 +195,7 @@
 /* ---------- sabotagem ---------- */
 .sabotage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .handoff {
@@ -202,7 +213,6 @@
 }
 .versus {
   table-layout: fixed;
-  min-width: 700px;
 }
 .versus thead td:first-child,
 .versus tbody th {
@@ -282,6 +292,7 @@
 /* ---------- ranking ---------- */
 .ranking {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .ranking table {
@@ -809,9 +820,14 @@ input[type='radio'] {
   }
 }
 
+@media (max-width: 1099px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 819px) {
   .under-table,
-  .section,
   .table-bill,
   .page-head,
   .rules,
@@ -865,9 +881,6 @@ input[type='radio'] {
   .evidence tr:last-child > th {
     border-bottom: 0;
   }
-  .levels {
-    min-width: 560px;
-  }
   .sheet > div,
   .section .sheet > div:nth-child(n) {
     grid-column: 1 / -1;
@@ -879,26 +892,197 @@ input[type='radio'] {
   .rules > div {
     order: 2;
   }
-  .ranking thead th:first-child {
-    width: 104px;
+  .stepper {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0;
   }
-  .ranking th.num:last-child {
-    width: 70px;
+  .stepper .quiet {
+    width: 100%;
+    min-height: 36px;
+  }
+  .stepper button {
+    min-width: 30px;
+    min-height: 34px;
+  }
+  .stepper span {
+    min-width: 20px;
+  }
+
+  /* uma tabela larga vira uma ficha por linha: o título em cima, cada campo com o nome dele */
+  .levels,
+  .levels tbody,
+  .levels tr,
+  .levels tbody th,
+  .levels td {
+    display: block;
+  }
+  .levels thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .levels tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--line);
+  }
+  .levels tbody tr:last-child {
+    border-bottom: 1px solid var(--ink);
+  }
+  .levels tbody tr:first-child {
+    border-top-color: var(--ink);
+  }
+  .levels tbody tr > *,
+  .levels tbody tr:last-child > * {
+    flex: 1 1 100%;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .levels.decision tbody th,
+  .levels.phrases tbody th {
+    flex: 1 1 0;
+    width: auto;
+  }
+  .levels.decision td:nth-child(2),
+  .levels.phrases td:last-child {
+    flex: none;
+    font-weight: 700;
+  }
+  .levels.phrases td:last-child {
+    order: 1;
+    font-weight: 400;
+  }
+  .levels.phrases tbody th {
+    font-weight: 700;
+  }
+  .levels.phrases td:nth-child(2) {
+    order: 2;
+  }
+  .levels .num {
+    display: none;
+  }
+  .levels td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--ink-soft);
+  }
+
+  .copies tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .copies thead td {
+    display: none;
+  }
+  .copies thead th {
+    padding: 8px;
+    font-size: 0.875rem;
+  }
+  .copies tbody th {
+    grid-column: 1 / -1;
+    padding: 12px 0 8px;
+    border: 0;
+  }
+  .copies tbody tr {
+    border-bottom: 1px solid var(--line);
+  }
+  .copies tbody tr:last-child {
+    border-bottom-color: var(--ink);
+  }
+  .copies tbody td,
+  .copies tbody tr:last-child > * {
+    padding: 8px;
+    border: 0;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .copies tbody tr:last-child > th {
+    padding: 12px 0 8px;
+    font-size: inherit;
+  }
+  .copies td:first-of-type {
+    padding-left: 0;
+  }
+
+  .faults {
+    margin-right: 0;
+  }
+  .faults button {
+    flex: 1 1 100%;
+  }
+
+  .versus-down thead td:first-child,
+  .versus-down tbody th {
+    width: 84px;
+  }
+  .versus-down thead th {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    vertical-align: bottom;
+  }
+  .versus-down tbody th {
+    font-weight: 400;
+  }
+  .versus-down .track.down {
+    min-height: 38px;
+  }
+  .versus-down .count {
+    width: auto;
+    padding: 10px 0;
+    text-align: center;
+  }
+
+  .ranking thead {
+    display: block;
+  }
+  .ranking table,
+  .ranking tbody,
+  .ranking tr {
+    display: block;
+  }
+  .ranking tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-top: 1px solid var(--line);
+  }
+  .ranking thead tr {
+    border: 0;
+  }
+  .ranking tbody tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .ranking tbody th,
+  .ranking tbody td,
+  .ranking tbody tr:last-child > * {
+    border: 0;
+    padding: 8px 0 0;
+  }
+  .ranking tbody .first > * {
+    border: 0;
+  }
+  .ranking tbody .first {
+    border-block: 2px solid var(--ink);
   }
   .ranking th.num:nth-last-child(2),
-  .ranking td.num:nth-last-child(2),
-  .ranking tbody th span {
+  .ranking td.num:nth-last-child(2) {
     display: none;
+  }
+  .ranking .axis,
+  .ranking .plot {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .ranking .axis {
+    order: 4;
   }
   .ranking .axis > div,
   .ranking .plot > div {
     margin: 0 12px;
-  }
-  .stepper {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  .stepper .quiet {
-    width: 100%;
   }
 }

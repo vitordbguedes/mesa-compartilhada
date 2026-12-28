@@ -3,7 +3,7 @@ import { list, rankVenues, type Locale, type Scene } from '@mesa/core'
 import { T, say, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
 import { useMedia } from '../use-media.ts'
-import { Board, Hungry, Legend } from '../parts/board.tsx'
+import { Board, HungryBelow, Legend } from '../parts/board.tsx'
 import { KitchenCopy, KitchenLine, KitchenSteps } from '../parts/kitchen.tsx'
 import { Menu } from '../parts/menu.tsx'
 import { OrderField, Reading } from '../parts/order.tsx'
@@ -112,11 +112,7 @@ export function FullTable() {
           onSeat={(s, person, stop) => (stop === 'pass' || stop === 'in' ? act({ do: 'include', line: s.line.id, person }) : act({ do: 'select', person }))}
         />
       )}
-      {(down || settled.length === 0) && (
-        <div className="hungry-down">
-          <Hungry l={l} />
-        </div>
-      )}
+      {(down || settled.length === 0) && <HungryBelow />}
       <SelfCopy>
         <Profile />
       </SelfCopy>

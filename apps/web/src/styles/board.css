@@ -1,13 +1,13 @@
 /* ---------- abertura ---------- */
 .opening {
   display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
   gap: 16px 56px;
   align-items: end;
   padding: 36px var(--gutter) 24px;
 }
 .opening h1 {
-  font-size: clamp(2.125rem, 3.05vw, 3.25rem);
+  font-size: clamp(2.125rem, 2.95vw, 3.25rem);
   line-height: 1.04;
   letter-spacing: -0.02em;
 }
@@ -389,6 +389,9 @@
 .self-copy header > * + * {
   margin-top: 10px;
 }
+.who {
+  display: block;
+}
 .who select {
   width: 100%;
   max-width: 280px;
@@ -497,19 +500,41 @@
     padding-top: 28px;
     gap: 14px;
   }
-  .order form {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .order form button {
-    grid-column: 1;
-    grid-row: auto;
-    min-height: 48px;
+    min-width: 88px;
+  }
+  .order label {
+    padding-inline: 12px 4px;
   }
   .order input {
+    padding-inline: 12px 4px;
     font-size: 1.125rem;
+  }
+  .examples {
+    gap: 0 20px;
+  }
+  .examples button,
+  .examples span {
+    padding: 8px 0;
+  }
+  /* até três pratos cabem na tela; do quarto em diante a mesa corre de lado e os nomes ficam */
+  .board-scroll {
+    overflow-x: auto;
   }
   .board-down {
     table-layout: fixed;
+    min-width: calc(var(--gutter) + 92px + var(--dishes) * 84px);
+  }
+  .board-down tbody th,
+  .board-down thead td {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+  .board-down caption {
+    position: sticky;
+    left: 0;
   }
   .board-down thead td {
     width: calc(var(--gutter) + 92px);

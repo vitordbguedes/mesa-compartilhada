@@ -119,4 +119,20 @@ describe('protocolo da cozinha', () => {
       { numRuns: 300 },
     )
   })
+
+  it('quem espera a cozinha sabe disso: a via da pessoa e a da cozinha falam da mesma pergunta', () => {
+    fc.assert(
+      fc.property(situation, ({ people, order }) => {
+        const { questions } = kitchenView(order, people)
+        people.forEach((p, i) => {
+          for (const l of selfView(order, people, p.id).lines) {
+            const q = questions.find((x) => x.id === `${i + 1}:${l.id}`)
+            const state = !q || l.mark !== 'in' ? undefined : q.answer === 'yes' ? 'confirmed' : 'waiting'
+            expect(l.kitchen).toBe(state)
+          }
+        })
+      }),
+      { numRuns: 300 },
+    )
+  })
 })

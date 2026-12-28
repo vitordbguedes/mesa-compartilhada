@@ -1,6 +1,8 @@
 import type { Order, Person, Text } from './types.ts'
 import { decide, explain } from './decide.ts'
-import { settle, withoutFood, type SettledLine } from './settle.ts'
+import { questionId, settle, withoutFood, type SettledLine } from './settle.ts'
+import { traces } from './cross.ts'
+import { venueById } from './menus.ts'
 import { bill, payment, type Bill, type Payment, type PersonBill } from './bill.ts'
 import { ticket, type Ticket } from './kitchen.ts'
 
@@ -47,6 +49,8 @@ export interface SelfLine {
   reasons: Text[]
   /** o que a pessoa pode fazer aqui */
   can: ('accept' | 'decline')[]
+  /** existe risco de traço no preparo: a cozinha ainda deve a resposta ou já confirmou */
+  kitchen?: 'waiting' | 'confirmed'
 }
 
 export interface SelfView {
@@ -68,8 +72,10 @@ export function selfView(
   settled = settle(order, people),
   total: Bill = bill(order, people, settled),
 ): SelfView {
-  const person = people.find((p) => p.id === me)
+  const seatNumber = people.findIndex((p) => p.id === me) + 1
+  const person = people[seatNumber - 1]
   if (!person) throw new Error(`Pessoa fora da mesa: ${me}`)
+  const venue = venueById(order.venue)
   const mine = total.people.find((b) => b.personId === me) as PersonBill
   return {
     lines: settled.flatMap((s) => {
@@ -81,7 +87,10 @@ export function selfView(
       const can: SelfLine['can'] = []
       if (verdict !== 'lock' && seat.mark !== 'in' && !(seat.mark === 'out' && seat.cause === 'kitchen')) can.push('accept')
       if (seat.mark !== 'out') can.push('decline')
-      return [{ id: s.line.id, name: s.item.name, mark: seat.mark, reasons, can }]
+      const line: SelfLine = { id: s.line.id, name: s.item.name, mark: seat.mark, reasons, can }
+      if (seat.mark === 'in' && traces(person, s.item, venue).length > 0)
+        line.kitchen = order.kitchen?.[questionId(seatNumber, s.line.id)] === 'yes' ? 'confirmed' : 'waiting'
+      return [line]
     }),
     bill: mine,
     payment: payment(person, mine),

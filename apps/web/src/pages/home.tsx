@@ -5,7 +5,7 @@ import { REPO } from '../app.tsx'
 import { T, say, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
 import { useMedia } from '../use-media.ts'
-import { Board, Hungry, Legend } from '../parts/board.tsx'
+import { Board, HungryBelow, Legend } from '../parts/board.tsx'
 import { Fryer } from '../parts/fryer.tsx'
 import { KitchenCopy, KitchenLine, KitchenSteps } from '../parts/kitchen.tsx'
 import { OrderField, Reading } from '../parts/order.tsx'
@@ -34,7 +34,7 @@ export function Home() {
 }
 
 function Opening() {
-  const { l, money } = useLocale()
+  const { money } = useLocale()
   const wide = useMedia('(min-width: 1180px)')
   const down = useMedia('(max-width: 819px)')
   const { settled, bill } = useTable()
@@ -55,11 +55,7 @@ function Opening() {
       <OrderField />
       <Reading />
       {settled.length > 0 && <Board kitchen={wide ? (line) => <KitchenLine line={line} /> : undefined} kitchenFoot={<KitchenSteps />} />}
-      {(down || settled.length === 0) && (
-        <div className="hungry-down">
-          <Hungry l={l} />
-        </div>
-      )}
+      {(down || settled.length === 0) && <HungryBelow />}
       <SelfCopy />
       {!wide && <KitchenCopy />}
       <div className="under-table">
@@ -195,7 +191,7 @@ function Copies() {
           es="En la comanda de papel, una copia va a la cocina, otra se queda con la mesa, y una franja impresa impide que ciertos campos pasen de una hoja a la otra. Usé la misma idea para la privacidad. El motivo de que alguien quede fuera de un plato no está oculto en la pantalla: no entra en el dato que va a la mesa ni a la cocina."
         />
       </p>
-      <div className="scroll">
+      <div>
         <table className="copies">
           <thead>
             <tr>
@@ -244,7 +240,7 @@ const LEVELS: { level: Level; does: Text; who: Text; example: Text }[] = [
 ]
 
 function Decision() {
-  const { t } = useLocale()
+  const { t, l } = useLocale()
   return (
     <Section id="como-decide" title={{ pt: 'Quem lê a frase não decide quem come', en: 'What reads the sentence does not decide who eats', es: 'Quien lee la frase no decide quién come' }}>
       <p>
@@ -254,8 +250,8 @@ function Decision() {
           es="La lectura transforma la frase en tres campos: plato, cantidad y para quién. No existe campo para decir que alguien puede comer. Después, un motor de reglas cruza cada persona con cada plato, sin modelo y sin sorteo. La misma entrada da siempre la misma respuesta."
         />
       </p>
-      <div className="scroll">
-        <table className="levels">
+      <div>
+        <table className="levels decision">
           <thead>
             <tr>
               <th scope="col">
@@ -280,7 +276,7 @@ function Decision() {
               <tr key={x.level}>
                 <th scope="row">{t(LEVEL[x.level])}</th>
                 <td>{t(x.does)}</td>
-                <td>{t(x.who)}</td>
+                <td data-label={say(l, 'Quem muda', 'Who can change it', 'Quién cambia')}>{t(x.who)}</td>
                 <td>{t(x.example)}</td>
                 <td className="num">{RULES.filter((r) => r.level === x.level).length}</td>
               </tr>
@@ -446,7 +442,7 @@ const PILOT: { what: Text; why: Text; stop: Text }[] = [
 ]
 
 function Pilot() {
-  const { t } = useLocale()
+  const { t, l } = useLocale()
   return (
     <Section id="piloto" title={{ pt: 'Como eu levaria isso a um piloto', en: 'How I would take this to a pilot', es: 'Cómo llevaría esto a un piloto' }}>
       <p>
@@ -456,7 +452,7 @@ function Pilot() {
           es="Mesas de seis personas o más, en noches alternas: en una, la mesa compartida; en la otra, el pedido de siempre. Los límites de abajo son propuestas mías, para acordar con el restaurante antes de empezar."
         />
       </p>
-      <div className="scroll">
+      <div>
         <table className="levels pilot">
           <thead>
             <tr>
@@ -476,7 +472,7 @@ function Pilot() {
               <tr key={p.what.pt}>
                 <th scope="row">{t(p.what)}</th>
                 <td>{t(p.why)}</td>
-                <td>{t(p.stop)}</td>
+                <td data-label={say(l, 'Quando eu pararia', 'When I would stop', 'Cuándo pararía')}>{t(p.stop)}</td>
               </tr>
             ))}
           </tbody>

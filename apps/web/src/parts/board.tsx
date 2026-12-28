@@ -68,27 +68,29 @@ export function Board({ kitchen, kitchenFoot, under, onSeat }: Props) {
 
   if (down)
     return (
-      <table className="board board-down">
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            <td />
-            {settled.map((s) => (
-              <th key={s.line.id} scope="col">
-                {label(s)}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {people.map((p, i) => (
-            <tr key={p.id} className={p.id === selected ? 'chosen' : undefined}>
-              <th scope="row">{seat(p.id, p.name, i)}</th>
-              {settled.map((s) => cell(s, i))}
+      <div className="board-scroll">
+        <table className="board board-down" style={{ '--dishes': settled.length } as React.CSSProperties}>
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <td />
+              {settled.map((s) => (
+                <th key={s.line.id} scope="col">
+                  {label(s)}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {people.map((p, i) => (
+              <tr key={p.id} className={p.id === selected ? 'chosen' : undefined}>
+                <th scope="row">{seat(p.id, p.name, i)}</th>
+                {settled.map((s) => cell(s, i))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     )
 
   return (
@@ -147,8 +149,24 @@ function Foot({ people, at, children }: { people: number; at: number; children: 
   )
 }
 
+/** O mesmo rodapé, fora da tabela: no celular ele não cabe em uma célula. */
+export function HungryBelow() {
+  const { l } = useLocale()
+  const { hungry, settled } = useTable()
+  return (
+    <div className="hungry-down">
+      {settled.length > 0 && hungry.length > 0 && (
+        <strong>
+          <T pt="Sem prato:" en="No food yet:" es="Sin plato:" />
+        </strong>
+      )}
+      <Hungry l={l} />
+    </div>
+  )
+}
+
 /** Quem ficou sem comida, e o menor número de pratos que resolve. */
-export function Hungry({ l }: { l: Locale }) {
+function Hungry({ l }: { l: Locale }) {
   const { t } = useLocale()
   const { hungry, suggestion, nameOf, settled, act } = useTable()
   if (!settled.length) return <T pt="A mesa está vazia. Peça alguma coisa." en="The table is empty. Order something." es="La mesa está vacía. Pida algo." />

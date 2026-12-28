@@ -119,7 +119,7 @@ export function Evaluation() {
         <h2>
           <T pt="Os cinco erros da primeira rodada" en="The five mistakes of the first run" es="Los cinco errores de la primera ronda" />
         </h2>
-        <div className="scroll">
+        <div>
           <table className="levels">
             <thead>
               <tr>
@@ -138,8 +138,8 @@ export function Evaluation() {
               {first.erros.map((e) => (
                 <tr key={e.text}>
                   <th scope="row">{e.text}</th>
-                  <td>{t(e.lido)}</td>
-                  <td>{t(e.causa)}</td>
+                  <td data-label={say(l, 'O que foi lido', 'What was read', 'Lo que se leyó')}>{t(e.lido)}</td>
+                  <td data-label={say(l, 'Causa', 'Cause', 'Causa')}>{t(e.causa)}</td>
                 </tr>
               ))}
             </tbody>
@@ -164,7 +164,7 @@ export function Evaluation() {
             ))}
           </select>
         </label>
-        <div className="scroll">
+        <div>
           <table className="levels phrases">
             <thead>
               <tr>
