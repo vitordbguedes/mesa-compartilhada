@@ -26,7 +26,7 @@ const kitchen = { orders: 0, questions: 0, dishes: 0 }
 const food = { ordersWithHungry: 0, solvedByOne: 0, solvedByMore: 0, unsolved: 0 }
 let orders = 0
 let checkedSeats = 0
-const REASONS = RULES.flatMap((r) => [r.id, r.label.pt, r.label.en])
+const REASONS = RULES.flatMap((r) => [r.id, r.label.pt, r.label.en, r.label.es])
 
 function readRight(wanted: Wanted[], read: Interpretation): boolean {
   if (read.unresolved.length || read.intents.length !== wanted.length) return false

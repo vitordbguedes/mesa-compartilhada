@@ -3,9 +3,9 @@ import { decide, explain, LEVEL, LEVELS, list, matchText, RULES, SECTION, SOURCE
 import { T, useLocale } from '../locale.tsx'
 
 const DOES = {
-  lock: { pt: 'Trava. Ninguém libera, nem a própria pessoa.', en: 'Locks. Nobody can undo it, not even the person.' },
-  ask: { pt: 'Pergunta. A pessoa fica fora até aceitar, prato por prato.', en: 'Asks. The person stays out until they accept, dish by dish.' },
-  suggest: { pt: 'Sugere. A pessoa fica fora por padrão e entra com um toque.', en: 'Suggests. The person starts out and joins with one tap.' },
+  lock: { pt: 'Trava. Ninguém libera, nem a própria pessoa.', en: 'Locks. Nobody can undo it, not even the person.', es: 'Bloquea. Nadie lo libera, ni la propia persona.' },
+  ask: { pt: 'Pergunta. A pessoa fica fora até aceitar, prato por prato.', en: 'Asks. The person stays out until they accept, dish by dish.', es: 'Pregunta. La persona queda fuera hasta aceptar, plato por plato.' },
+  suggest: { pt: 'Sugere. A pessoa fica fora por padrão e entra com um toque.', en: 'Suggests. The person starts out and joins with one tap.', es: 'Sugiere. La persona queda fuera por defecto y entra con un toque.' },
 }
 const SECTIONS: MenuSection[] = ['share', 'main', 'side', 'dessert', 'alcohol', 'soft']
 
@@ -23,12 +23,13 @@ export function Rules() {
     <main className="page">
       <header className="page-head">
         <h1>
-          <T pt="As 43 regras" en="The 43 rules" />
+          <T pt="As 43 regras" en="The 43 rules" es="Las 43 reglas" />
         </h1>
         <p>
           <T
             pt="Marque uma ou mais e veja o que muda no cardápio. Quando duas regras valem para o mesmo prato, a mais forte decide."
             en="Check one or more and see what changes on the menu. When two rules apply to the same dish, the stronger one decides."
+            es="Marque una o más y vea lo que cambia en el menú. Cuando dos reglas valen para el mismo plato, decide la más fuerte."
           />
         </p>
       </header>
@@ -70,7 +71,7 @@ export function Rules() {
           <div className="effect-head">
             <label className="field">
               <span>
-                <T pt="Cardápio" en="Menu" />
+                <T pt="Cardápio" en="Menu" es="Menú" />
               </span>
               <select value={venueId} onChange={(e) => setVenue(e.target.value)}>
                 {VENUES.map((v) => (
@@ -81,7 +82,7 @@ export function Rules() {
               </select>
             </label>
             <p aria-live="polite">
-              <T pt={`${free} de ${venue.items.length} liberados`} en={`${free} of ${venue.items.length} available`} />
+              <T pt={`${free} de ${venue.items.length} liberados`} en={`${free} of ${venue.items.length} available`} es={`${free} de ${venue.items.length} disponibles`} />
             </p>
           </div>
           {SECTIONS.map((s) => {
@@ -96,7 +97,7 @@ export function Rules() {
                       <span>{t(item.name)}</span>
                       {verdict !== 'in' && (
                         <small>
-                          {verdict === 'lock' ? <T pt="Trava" en="Locks" /> : verdict === 'ask' ? <T pt="Pergunta" en="Asks" /> : <T pt="Sugere" en="Suggests" />}
+                          {verdict === 'lock' ? <T pt="Trava" en="Locks" es="Bloquea" /> : verdict === 'ask' ? <T pt="Pergunta" en="Asks" es="Pregunta" /> : <T pt="Sugere" en="Suggests" es="Sugiere" />}
                           {': '}
                           {list([...new Set(hits.flatMap((h) => h.because.map((m) => matchText(m, item)[l])))], l)}
                         </small>
