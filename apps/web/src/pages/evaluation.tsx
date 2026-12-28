@@ -5,25 +5,39 @@ import first from '../../../../evals/primeira-rodada.json'
 import { DEV } from '../../../../evals/frases-ajuste.ts'
 import { HELD_OUT } from '../../../../evals/frases-reservadas.ts'
 import { peopleOf, run } from '../../../../evals/score.ts'
-import { T, useLocale } from '../locale.tsx'
+import { T, say, useLocale } from '../locale.tsx'
 
-const CATEGORY: Record<string, string> = {
-  simples: 'simple', quantidade: 'quantity', pessoas: 'people', grupos: 'groups', exceções: 'exceptions', mudanças: 'changes',
-  digitação: 'typos', fala: 'speech', 'fora do cardápio': 'not on the menu', inglês: 'English',
+const CATEGORY: Record<string, { en: string; es: string }> = {
+  simples: { en: 'simple', es: 'simple' },
+  quantidade: { en: 'quantity', es: 'cantidad' },
+  pessoas: { en: 'people', es: 'personas' },
+  grupos: { en: 'groups', es: 'grupos' },
+  exceções: { en: 'exceptions', es: 'excepciones' },
+  mudanças: { en: 'changes', es: 'cambios' },
+  digitação: { en: 'typos', es: 'errores de tipeo' },
+  fala: { en: 'speech', es: 'habla' },
+  'fora do cardápio': { en: 'not on the menu', es: 'fuera del menú' },
+  inglês: { en: 'English', es: 'inglés' },
 }
 
 function describe(read: Interpretation, l: Locale): string[] {
   const names = new Map([...SAMPLE_BAR, ...SAMPLE_HOME].map((p) => [p.id, p.name]))
-  const who = { table: ['a mesa', 'the table'], drinkers: ['quem bebe', 'drinkers'], nonDrinkers: ['quem não bebe', 'non-drinkers'], me: ['quem falou', 'the speaker'], unclear: ['destino não dito', 'no audience given'], people: ['', ''] }
-  const i = l === 'pt' ? 0 : 1
+  const who = {
+    table: say(l, 'a mesa', 'the table', 'la mesa'),
+    drinkers: say(l, 'quem bebe', 'drinkers', 'quien bebe'),
+    nonDrinkers: say(l, 'quem não bebe', 'non-drinkers', 'quien no bebe'),
+    me: say(l, 'quem falou', 'the speaker', 'quien habló'),
+    unclear: say(l, 'destino não dito', 'no audience given', 'destino no dicho'),
+    people: '',
+  }
   return [
     ...read.intents.map((x) => {
       const except = x.audience.except.map((id) => names.get(id)).join(', ')
-      const to = x.audience.kind === 'people' ? x.audience.people.map((id) => names.get(id)).join(', ') : who[x.audience.kind][i]
-      const qty = x.op === 'remove' ? (i ? 'remove' : 'tirar') : x.each ? (i ? 'one each' : 'um por pessoa') : (x.qty ?? (i ? 'quantity not given' : 'quantidade não dita'))
-      return `${itemById(x.item).name[l]}, ${qty}${x.op === 'remove' ? '' : `, ${to}`}${except ? (i ? `, except ${except}` : `, menos ${except}`) : ''}`
+      const to = x.audience.kind === 'people' ? x.audience.people.map((id) => names.get(id)).join(', ') : who[x.audience.kind]
+      const qty = x.op === 'remove' ? say(l, 'tirar', 'remove', 'quitar') : x.each ? say(l, 'um por pessoa', 'one each', 'uno por persona') : (x.qty ?? say(l, 'quantidade não dita', 'quantity not given', 'cantidad no dicha'))
+      return `${itemById(x.item).name[l]}, ${qty}${x.op === 'remove' ? '' : `, ${to}`}${except ? say(l, `, menos ${except}`, `, except ${except}`, `, menos ${except}`) : ''}`
     }),
-    ...read.unresolved.map((u) => (i ? `not found: ${u.text}` : `não achei: ${u.text}`)),
+    ...read.unresolved.map((u) => say(l, `não achei: ${u.text}`, `not found: ${u.text}`, `no encontré: ${u.text}`)),
   ]
 }
 
@@ -43,30 +57,31 @@ export function Evaluation() {
     <main className="page">
       <header className="page-head">
         <h1>
-          <T pt={`${first.exact.right} de ${first.exact.total} frases certas na primeira rodada`} en={`${first.exact.right} of ${first.exact.total} sentences right on the first run`} />
+          <T pt={`${first.exact.right} de ${first.exact.total} frases certas na primeira rodada`} en={`${first.exact.right} of ${first.exact.total} sentences right on the first run`} es={`${first.exact.right} de ${first.exact.total} frases correctas en la primera ronda`} />
         </h1>
         <p>
           <T
             pt="As frases foram escritas e guardadas no repositório antes de o interpretador existir. Uma frase só conta como certa se todos os pratos, quantidades e destinos saírem certos. Depois da primeira rodada os erros foram corrigidos, então hoje o conjunto só serve para avisar se algo piorar."
             en="The sentences were written and committed before the interpreter existed. A sentence only counts as right if every dish, quantity and audience comes out right. After the first run the mistakes were fixed, so today the set only serves to warn if something gets worse."
+            es="Las frases se escribieron y se guardaron en el repositorio antes de que existiera el intérprete. Una frase solo cuenta como correcta si todos los platos, cantidades y destinos salen bien. Después de la primera ronda se corrigieron los errores, así que hoy el conjunto solo sirve para avisar si algo empeora."
           />
         </p>
       </header>
 
       <section className="try">
         <h2>
-          <T pt="Escreva a sua" en="Write your own" />
+          <T pt="Escreva a sua" en="Write your own" es="Escriba la suya" />
         </h2>
         <div className="try-fields">
           <label className="field">
             <span>
-              <T pt="Frase" en="Sentence" />
+              <T pt="Frase" en="Sentence" es="Frase" />
             </span>
             <input value={text} onChange={(e) => setText(e.target.value)} maxLength={240} />
           </label>
           <label className="field">
             <span>
-              <T pt="Cardápio" en="Menu" />
+              <T pt="Cardápio" en="Menu" es="Menú" />
             </span>
             <select value={venueId} onChange={(e) => setVenue(e.target.value)}>
               {VENUES.map((v) => (
@@ -83,32 +98,39 @@ export function Evaluation() {
           ))}
           {!read.intents.length && !read.unresolved.length && (
             <li>
-              <T pt="Nenhum prato na frase." en="No dish in the sentence." />
+              <T pt="Nenhum prato na frase." en="No dish in the sentence." es="Ningún plato en la frase." />
             </li>
           )}
         </ul>
         <p className="note">
-          <T pt="Na mesa: " en="At the table: " />
+          <T pt="Na mesa: " en="At the table: " es="En la mesa: " />
           {peopleOf(venueId).map((p) => p.name).join(', ')}.
+        </p>
+        <p className="note">
+          <T
+            pt="A leitura do pedido entende português e inglês. A interface também está em espanhol."
+            en="Order reading understands Portuguese and English. The interface is also in Spanish."
+            es="La lectura del pedido entiende portugués e inglés. La interfaz también está en español."
+          />
         </p>
       </section>
 
       <section>
         <h2>
-          <T pt="Os cinco erros da primeira rodada" en="The five mistakes of the first run" />
+          <T pt="Os cinco erros da primeira rodada" en="The five mistakes of the first run" es="Los cinco errores de la primera ronda" />
         </h2>
         <div className="scroll">
           <table className="levels">
             <thead>
               <tr>
                 <th scope="col">
-                  <T pt="Frase" en="Sentence" />
+                  <T pt="Frase" en="Sentence" es="Frase" />
                 </th>
                 <th scope="col">
-                  <T pt="O que foi lido" en="What was read" />
+                  <T pt="O que foi lido" en="What was read" es="Lo que se leyó" />
                 </th>
                 <th scope="col">
-                  <T pt="Causa" en="Cause" />
+                  <T pt="Causa" en="Cause" es="Causa" />
                 </th>
               </tr>
             </thead>
@@ -127,17 +149,17 @@ export function Evaluation() {
 
       <section>
         <h2>
-          <T pt="Todas as frases, lidas agora no seu navegador" en="Every sentence, read right now in your browser" />
+          <T pt="Todas as frases, lidas agora no seu navegador" en="Every sentence, read right now in your browser" es="Todas las frases, leídas ahora en su navegador" />
         </h2>
         <label className="field narrow">
           <span>
-            <T pt="Tipo" en="Kind" />
+            <T pt="Tipo" en="Kind" es="Tipo" />
           </span>
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">{l === 'pt' ? 'Todos' : 'All'}</option>
+            <option value="">{say(l, 'Todos', 'All', 'Todos')}</option>
             {categories.map((c) => (
               <option key={c} value={c}>
-                {l === 'pt' ? c : CATEGORY[c]}
+                {l === 'pt' ? c : CATEGORY[c]?.[l] ?? c}
               </option>
             ))}
           </select>
@@ -147,13 +169,13 @@ export function Evaluation() {
             <thead>
               <tr>
                 <th scope="col">
-                  <T pt="Frase" en="Sentence" />
+                  <T pt="Frase" en="Sentence" es="Frase" />
                 </th>
                 <th scope="col">
-                  <T pt="Leitura" en="Reading" />
+                  <T pt="Leitura" en="Reading" es="Lectura" />
                 </th>
                 <th scope="col">
-                  <T pt="Resultado" en="Result" />
+                  <T pt="Resultado" en="Result" es="Resultado" />
                 </th>
               </tr>
             </thead>
@@ -168,7 +190,7 @@ export function Evaluation() {
                       <div key={d}>{d}</div>
                     ))}
                   </td>
-                  <td>{r.exact ? <T pt="certa" en="right" /> : <span className="ribbon"><T pt="errada" en="wrong" /></span>}</td>
+                  <td>{r.exact ? <T pt="certa" en="right" es="correcta" /> : <span className="ribbon"><T pt="errada" en="wrong" es="incorrecta" /></span>}</td>
                 </tr>
               ))}
             </tbody>

@@ -4,7 +4,7 @@ import { useTable } from '../table.tsx'
 
 /** O perfil é da pessoa. Quem pede não vê esta tela, só o resultado dela na mesa. */
 export function Profile() {
-  const { t, l } = useLocale()
+  const { t } = useLocale()
   const { people, selected, act, hostId } = useTable()
   const me = people.find((p) => p.id === selected)
   if (!me) return null
@@ -16,7 +16,7 @@ export function Profile() {
   return (
     <details className="profile">
       <summary>
-        <T pt={`Editar o perfil de ${me.name}`} en={`Edit ${me.name}’s profile`} />
+        <T pt={`Editar o perfil de ${me.name}`} en={`Edit ${me.name}’s profile`} es={`Editar el perfil de ${me.name}`} />
       </summary>
       {LEVELS.map((level) => (
         <fieldset key={level}>
@@ -30,31 +30,31 @@ export function Profile() {
           {level === 'allergy' && allergensOf(me).length > 0 && (
             <label>
               <input type="checkbox" checked={!!me.severe} onChange={(e) => save({ severe: e.target.checked })} />
-              <T pt="Reage até a traço e vapor" en="Reacts even to traces and vapor" />
+              <T pt="Reage até a traço e vapor" en="Reacts even to traces and vapor" es="Reacciona incluso a rastros y vapor" />
             </label>
           )}
         </fieldset>
       ))}
       <fieldset>
         <legend>
-          <T pt="Pagamento" en="Payment" />
+          <T pt="Pagamento" en="Payment" es="Pago" />
         </legend>
         {(
           [
-            ['pix', 'Pix', 'Pix'],
-            ['credit', 'Cartão', 'Card'],
-            ['voucher', 'Vale-refeição', 'Meal voucher'],
-          ] as [PayMethod, string, string][]
-        ).map(([id, pt, en]) => (
+            ['pix', { pt: 'Pix', en: 'Pix', es: 'Pix' }],
+            ['credit', { pt: 'Cartão', en: 'Card', es: 'Tarjeta' }],
+            ['voucher', { pt: 'Vale-refeição', en: 'Meal voucher', es: 'Vale de comida' }],
+          ] as [PayMethod, { pt: string; en: string; es: string }][]
+        ).map(([id, label]) => (
           <label key={id}>
             <input type="radio" name="pagamento" checked={(me.wallet ?? 'pix') === id} onChange={() => save({ wallet: id, ...(id === 'voucher' && !me.voucher ? { voucher: 4000 } : {}) })} />
-            {l === 'pt' ? pt : en}
+            {t(label)}
           </label>
         ))}
       </fieldset>
       {me.id !== hostId && people.length > 2 && (
         <button type="button" className="fix" onClick={() => act({ do: 'leave', person: me.id })}>
-          <T pt={`Tirar ${me.name} da mesa`} en={`Remove ${me.name} from the table`} />
+          <T pt={`Tirar ${me.name} da mesa`} en={`Remove ${me.name} from the table`} es={`Sacar a ${me.name} de la mesa`} />
         </button>
       )}
     </details>

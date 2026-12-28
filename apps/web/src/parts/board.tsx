@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
-import { list, type Mark, type SettledLine } from '@mesa/core'
+import { list, type Locale, type Mark, type SettledLine } from '@mesa/core'
 import { T, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
 import { useMedia } from '../use-media.ts'
 import { Track, type Stop } from './track.tsx'
 
-const SAYS: Record<Mark | 'pass', { pt: string; en: string }> = {
-  in: { pt: 'recebe', en: 'gets it' },
-  out: { pt: 'fora', en: 'out' },
-  asked: { pt: 'esperando resposta', en: 'waiting for an answer' },
-  pass: { pt: 'não foi pedido para esta pessoa', en: 'not ordered for this person' },
+const SAYS: Record<Mark | 'pass', { pt: string; en: string; es: string }> = {
+  in: { pt: 'recebe', en: 'gets it', es: 'lo recibe' },
+  out: { pt: 'fora', en: 'out', es: 'fuera' },
+  asked: { pt: 'esperando resposta', en: 'waiting for an answer', es: 'esperando respuesta' },
+  pass: { pt: 'não foi pedido para esta pessoa', en: 'not ordered for this person', es: 'no se pidió para esta persona' },
 }
 
 interface Props {
@@ -61,10 +61,10 @@ export function Board({ kitchen, kitchenFoot, under, onSeat }: Props) {
   const label = (s: SettledLine) => (
     <>
       <span className="dish">{t(s.item.name)}</span>
-      {under ? under(s) : <span className="portion">{s.line.qty} × {s.item.serves > 1 ? <T pt={`serve ${s.item.serves}`} en={`serves ${s.item.serves}`} /> : <T pt="individual" en="single" />}</span>}
+      {under ? under(s) : <span className="portion">{s.line.qty} × {s.item.serves > 1 ? <T pt={`serve ${s.item.serves}`} en={`serves ${s.item.serves}`} es={`sirve a ${s.item.serves}`} /> : <T pt="individual" en="single" es="individual" />}</span>}
     </>
   )
-  const caption = <T pt="1ª via: quem está em cada prato" en="Copy 1: who is on each dish" />
+  const caption = <T pt="1ª via: quem está em cada prato" en="Copy 1: who is on each dish" es="1.ª copia: quién está en cada plato" />
 
   if (down)
     return (
@@ -109,7 +109,7 @@ export function Board({ kitchen, kitchenFoot, under, onSeat }: Props) {
           ))}
           {kitchen && (
             <th scope="col" className="kitchen copy-title">
-              <T pt="2ª via: a cozinha lê a linha" en="Copy 2: the kitchen reads the row" />
+              <T pt="2ª via: a cozinha lê a linha" en="Copy 2: the kitchen reads the row" es="2.ª copia: la cocina lee la fila" />
             </th>
           )}
         </tr>
@@ -126,7 +126,7 @@ export function Board({ kitchen, kitchenFoot, under, onSeat }: Props) {
       <tfoot>
         <tr>
           <th scope="row">
-            <T pt="Sem prato" en="No food yet" />
+            <T pt="Sem prato" en="No food yet" es="Sin plato" />
           </th>
           {/* a coluna rosa precisa continuar até a 3ª via, então a célula é cortada em três */}
           <Foot people={people.length} at={people.findIndex((p) => p.id === selected)}>
@@ -148,11 +148,11 @@ function Foot({ people, at, children }: { people: number; at: number; children: 
 }
 
 /** Quem ficou sem comida, e o menor número de pratos que resolve. */
-export function Hungry({ l }: { l: 'pt' | 'en' }) {
+export function Hungry({ l }: { l: Locale }) {
   const { t } = useLocale()
   const { hungry, suggestion, nameOf, settled, act } = useTable()
-  if (!settled.length) return <T pt="A mesa está vazia. Peça alguma coisa." en="The table is empty. Order something." />
-  if (!hungry.length) return <T pt="Todo mundo tem o que comer." en="Everyone has something to eat." />
+  if (!settled.length) return <T pt="A mesa está vazia. Peça alguma coisa." en="The table is empty. Order something." es="La mesa está vacía. Pida algo." />
+  if (!hungry.length) return <T pt="Todo mundo tem o que comer." en="Everyone has something to eat." es="Todo el mundo tiene qué comer." />
   const names = list(hungry.map((p) => p.name), l)
   return (
     <>
@@ -162,6 +162,7 @@ export function Hungry({ l }: { l: 'pt' | 'en' }) {
           <T
             pt={feeds.length === hungry.length ? `Pedir ${item.name.pt.toLowerCase()}, que serve ${hungry.length > 1 ? `aos ${hungry.length}` : 'à pessoa'}` : `Pedir ${item.name.pt.toLowerCase()} para ${list(feeds.map(nameOf), 'pt')}`}
             en={feeds.length === hungry.length ? `Order ${item.name.en.toLowerCase()}, which works for ${hungry.length > 1 ? `all ${hungry.length}` : 'them'}` : `Order ${item.name.en.toLowerCase()} for ${list(feeds.map(nameOf), 'en')}`}
+            es={feeds.length === hungry.length ? `Pedir ${item.name.es.toLowerCase()}, que sirve ${hungry.length > 1 ? `a los ${hungry.length}` : 'a la persona'}` : `Pedir ${item.name.es.toLowerCase()} para ${list(feeds.map(nameOf), 'es')}`}
           />
         </button>
       ))}
@@ -171,6 +172,7 @@ export function Hungry({ l }: { l: 'pt' | 'en' }) {
           {t({
             pt: `Este cardápio não tem prato para ${list(suggestion.left.map(nameOf), 'pt')}.`,
             en: `This menu has no dish for ${list(suggestion.left.map(nameOf), 'en')}.`,
+            es: `Este menú no tiene plato para ${list(suggestion.left.map(nameOf), 'es')}.`,
           })}
         </span>
       )}
@@ -180,18 +182,18 @@ export function Hungry({ l }: { l: 'pt' | 'en' }) {
 
 /** O que cada marca quer dizer. As mesmas peças da mesa, paradas. */
 export function Legend() {
-  const items: { stop: Stop; pt: string; en: string }[] = [
-    { stop: 'in', pt: 'recebe o prato', en: 'gets the dish' },
-    { stop: 'out', pt: 'a regra pulou esta pessoa', en: 'the rule skipped this person' },
-    { stop: 'asked', pt: 'falta a pessoa responder', en: 'waiting for the person' },
-    { stop: 'pass', pt: 'não foi pedido para ela', en: 'not ordered for them' },
+  const items: { stop: Stop; pt: string; en: string; es: string }[] = [
+    { stop: 'in', pt: 'recebe o prato', en: 'gets the dish', es: 'recibe el plato' },
+    { stop: 'out', pt: 'a regra pulou esta pessoa', en: 'the rule skipped this person', es: 'la regla saltó a esta persona' },
+    { stop: 'asked', pt: 'falta a pessoa responder', en: 'waiting for the person', es: 'falta que la persona responda' },
+    { stop: 'pass', pt: 'não foi pedido para ela', en: 'not ordered for them', es: 'no se pidió para ella' },
   ]
   return (
     <ul className="legend">
       {items.map((x) => (
         <li key={x.stop}>
           <Track stop={x.stop} last={false} after={false} index={0} />
-          <T pt={x.pt} en={x.en} />
+          <T pt={x.pt} en={x.en} es={x.es} />
         </li>
       ))}
     </ul>

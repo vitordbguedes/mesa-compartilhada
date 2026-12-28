@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { list, rankVenues, type Locale, type Scene } from '@mesa/core'
-import { T, useLocale } from '../locale.tsx'
+import { T, say, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
 import { useMedia } from '../use-media.ts'
 import { Board, Hungry, Legend } from '../parts/board.tsx'
@@ -14,10 +14,12 @@ const TRY: Record<Scene, Record<Locale, string[]>> = {
   bar: {
     pt: ['Duas porções de batata rústica pra mesa, menos o Ruan', 'Uma água pra cada um', 'Tira o balde'],
     en: ['Two rustic potatoes for the table except Ruan', 'One water for each', 'Remove the bucket'],
+    es: ['Two rustic potatoes for the table except Ruan', 'One water for each', 'Remove the bucket'],
   },
   home: {
     pt: ['Dois homus pra mesa', 'Uma esfiha de carne pra cada um', 'Tira o mezze'],
     en: ['Two hummus for the table', 'One beef pie for each', 'Remove the mezze'],
+    es: ['Two hummus for the table', 'One beef pie for each', 'Remove the mezze'],
   },
 }
 
@@ -36,34 +38,34 @@ export function FullTable() {
     <main className="full">
       <header className="setup">
         <h1>
-          <T pt={`Mesa de ${people.length}`} en={`Table of ${people.length}`} />
+          <T pt={`Mesa de ${people.length}`} en={`Table of ${people.length}`} es={`Mesa de ${people.length}`} />
         </h1>
-        <div className="choices" role="group" aria-label={l === 'pt' ? 'Situação' : 'Setting'}>
+        <div className="choices" role="group" aria-label={say(l, 'Situação', 'Setting', 'Situación')}>
           <button type="button" aria-pressed={scene === 'bar'} onClick={() => scene !== 'bar' && act({ do: 'scene', scene: 'bar', locale: l })}>
-            <T pt="No bar" en="At the bar" />
+            <T pt="No bar" en="At the bar" es="En el bar" />
           </button>
           <button type="button" aria-pressed={scene === 'home'} onClick={() => scene !== 'home' && act({ do: 'scene', scene: 'home', locale: l })}>
-            <T pt="Jantar em casa" en="Dinner at home" />
+            <T pt="Jantar em casa" en="Dinner at home" es="Cena en casa" />
           </button>
           <button type="button" onClick={() => act({ do: 'shuffle', seed: Math.floor(Math.random() * 100000) })}>
-            <T pt="Sortear outra mesa" en="Draw another table" />
+            <T pt="Sortear outra mesa" en="Draw another table" es="Sortear otra mesa" />
           </button>
         </div>
         <label className="field">
           <span>
-            <T pt="Restaurante, do que melhor atende quem tem menos opção" en="Restaurant, starting with the best for the person with fewest options" />
+            <T pt="Restaurante, do que melhor atende quem tem menos opção" en="Restaurant, starting with the best for the person with fewest options" es="Restaurante, empezando por el que mejor atiende a quien tiene menos opciones" />
           </span>
           <select value={venue.id} onChange={(e) => act({ do: 'venue', venue: e.target.value })}>
             {ranks.map((r) => (
               <option key={r.venue.id} value={r.venue.id}>
-                {r.venue.name}, {t(r.venue.kind).toLowerCase()}: {l === 'pt' ? `mínimo de ${r.min} pratos por pessoa` : `at least ${r.min} dishes per person`}
+                {r.venue.name}, {t(r.venue.kind).toLowerCase()}: {say(l, `mínimo de ${r.min} pratos por pessoa`, `at least ${r.min} dishes per person`, `mínimo de ${r.min} ${r.min === 1 ? 'plato' : 'platos'} por persona`)}
               </option>
             ))}
           </select>
         </label>
         {here && here.min === 0 && (
           <p className="ribbon">
-            <T pt={`Aqui ${list(here.worst.map(nameOf), 'pt')} não tem o que pedir.`} en={`Here ${list(here.worst.map(nameOf), 'en')} has nothing to order.`} />
+            <T pt={`Aqui ${list(here.worst.map(nameOf), 'pt')} não tem o que pedir.`} en={`Here ${list(here.worst.map(nameOf), 'en')} has nothing to order.`} es={`Aquí ${list(here.worst.map(nameOf), 'es')} no tiene qué pedir.`} />
           </p>
         )}
         <form
@@ -77,12 +79,12 @@ export function FullTable() {
         >
           <label className="field">
             <span>
-              <T pt="Chegou mais alguém?" en="Someone else arrived?" />
+              <T pt="Chegou mais alguém?" en="Someone else arrived?" es="¿Llegó alguien más?" />
             </span>
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={14} placeholder={l === 'pt' ? 'Nome' : 'Name'} autoComplete="off" />
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={14} placeholder={say(l, 'Nome', 'Name', 'Nombre')} autoComplete="off" />
           </label>
           <button type="submit" disabled={people.length >= 14}>
-            <T pt="Sentar" en="Sit down" />
+            <T pt="Sentar" en="Sit down" es="Sentarse" />
           </button>
         </form>
       </header>
@@ -95,15 +97,15 @@ export function FullTable() {
           kitchenFoot={<KitchenSteps />}
           under={(s) => (
             <span className="stepper">
-              <button type="button" aria-label={l === 'pt' ? `Menos ${t(s.item.name)}` : `Fewer ${t(s.item.name)}`} onClick={() => (s.line.qty > 1 ? act({ do: 'qty', line: s.line.id, qty: s.line.qty - 1 }) : act({ do: 'drop', line: s.line.id }))}>
+              <button type="button" aria-label={say(l, `Menos ${t(s.item.name)}`, `Fewer ${t(s.item.name)}`, `Menos ${t(s.item.name)}`)} onClick={() => (s.line.qty > 1 ? act({ do: 'qty', line: s.line.id, qty: s.line.qty - 1 }) : act({ do: 'drop', line: s.line.id }))}>
                 −
               </button>
               <span>{s.line.qty}</span>
-              <button type="button" aria-label={l === 'pt' ? `Mais ${t(s.item.name)}` : `More ${t(s.item.name)}`} onClick={() => act({ do: 'qty', line: s.line.id, qty: s.line.qty + 1 })}>
+              <button type="button" aria-label={say(l, `Mais ${t(s.item.name)}`, `More ${t(s.item.name)}`, `Más ${t(s.item.name)}`)} onClick={() => act({ do: 'qty', line: s.line.id, qty: s.line.qty + 1 })}>
                 +
               </button>
               <button type="button" className="quiet" onClick={() => act({ do: 'drop', line: s.line.id })}>
-                <T pt="Tirar" en="Remove" />
+                <T pt="Tirar" en="Remove" es="Quitar" />
               </button>
             </span>
           )}
@@ -122,25 +124,25 @@ export function FullTable() {
       <div className="under-table">
         <Legend />
         <p>
-          <T pt="Toque em um lugar para incluir ou tirar alguém do prato. Quem a regra pulou só entra se aceitar, na própria via." en="Tap a seat to include or remove someone. People the rule skipped only join by accepting, on their own copy." />
+          <T pt="Toque em um lugar para incluir ou tirar alguém do prato. Quem a regra pulou só entra se aceitar, na própria via." en="Tap a seat to include or remove someone. People the rule skipped only join by accepting, on their own copy." es="Toque un asiento para incluir o quitar a alguien del plato. Quien la regla saltó solo entra si acepta, en su propia copia." />
         </p>
       </div>
 
       <section className="table-bill">
         <h2>
-          <T pt="Conta da mesa" en="Table bill" />
+          <T pt="Conta da mesa" en="Table bill" es="Cuenta de la mesa" />
         </h2>
         <dl className="sheet">
           <div>
             <dt>
-              <T pt="Itens" en="Items" />
+              <T pt="Itens" en="Items" es="Ítems" />
             </dt>
             <dd>{money(bill.items)}</dd>
           </div>
           {bill.discount > 0 && (
             <div>
               <dt>
-                <T pt="Desconto por quantidade" en="Quantity discount" />
+                <T pt="Desconto por quantidade" en="Quantity discount" es="Descuento por cantidad" />
               </dt>
               <dd>−{money(bill.discount)}</dd>
             </div>
@@ -148,14 +150,14 @@ export function FullTable() {
           {bill.delivery > 0 && (
             <div>
               <dt>
-                <T pt="Entrega" en="Delivery" />
+                <T pt="Entrega" en="Delivery" es="Entrega" />
               </dt>
               <dd>{money(bill.delivery)}</dd>
             </div>
           )}
           <div>
             <dt>
-              <T pt="Serviço" en="Service" />
+              <T pt="Serviço" en="Service" es="Servicio" />
             </dt>
             <dd>
               <span className="choices">
@@ -170,7 +172,7 @@ export function FullTable() {
           </div>
           <div>
             <dt>
-              <T pt="Total" en="Total" />
+              <T pt="Total" en="Total" es="Total" />
             </dt>
             <dd>
               <strong>{money(bill.total)}</strong>

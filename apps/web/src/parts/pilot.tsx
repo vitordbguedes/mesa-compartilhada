@@ -24,6 +24,11 @@ export function PilotSize() {
             Se hoje {field('antes', 'Mesas que fazem o segundo pedido pelo aplicativo hoje, em porcentagem', before, setBefore, 99)}% das mesas fazem o segundo pedido pelo aplicativo e eu espero chegar a{' '}
             {field('depois', 'Porcentagem esperada', after, setAfter, 99)}%, com {field('noite', 'Mesas por noite', perNight, setPerNight, 500)} mesas por noite, preciso de
           </>
+        ) : l === 'es' ? (
+          <>
+            Si hoy {field('antes', 'Mesas que hacen el segundo pedido por la aplicación hoy, en porcentaje', before, setBefore, 99)}% de las mesas hacen el segundo pedido por la aplicación y espero llegar a{' '}
+            {field('depois', 'Porcentaje esperado', after, setAfter, 99)}%, con {field('noite', 'Mesas por noche', perNight, setPerNight, 500)} mesas por noche, necesito
+          </>
         ) : (
           <>
             If {field('antes', 'Tables placing a second order in the app today, as a percentage', before, setBefore, 99)}% of tables place a second order in the app today and I expect to reach{' '}
@@ -36,19 +41,21 @@ export function PilotSize() {
           <T
             pt={`${number(need)} mesas em cada grupo, ou ${number(nights)} noites de um restaurante.`}
             en={`${number(need)} tables in each group, or ${number(nights)} nights at one restaurant.`}
+            es={`${number(need)} mesas en cada grupo, o ${number(nights)} noches de un restaurante.`}
           />
         ) : (
-          <T pt="Sem diferença esperada, não há o que medir." en="With no expected difference, there is nothing to measure." />
+          <T pt="Sem diferença esperada, não há o que medir." en="With no expected difference, there is nothing to measure." es="Sin diferencia esperada, no hay nada que medir." />
         )}
       </p>
       <p>
         <T
           pt="É por isso que eu não prometeria resultado de venda com um restaurante só. O primeiro piloto serve para provar segurança e operação. O efeito no pedido só dá para medir com vários."
           en="That is why I would not promise a sales result from a single restaurant. The first pilot is there to prove safety and operations. The effect on orders can only be measured with several."
+          es="Por eso no prometería un resultado de ventas con un solo restaurante. El primer piloto sirve para probar seguridad y operación. El efecto en el pedido solo se puede medir con varios."
         />
       </p>
       <p className="note">
-        <T pt="Teste bilateral de duas proporções, 5% de significância e 80% de poder. As taxas são premissas, não dados do iFood." en="Two-sided test of two proportions, 5% significance and 80% power. The rates are assumptions, not iFood data." />
+        <T pt="Teste bilateral de duas proporções, 5% de significância e 80% de poder. As taxas são premissas, não dados do iFood." en="Two-sided test of two proportions, 5% significance and 80% power. The rates are assumptions, not iFood data." es="Prueba bilateral de dos proporciones, 5% de significancia y 80% de potencia. Las tasas son premisas, no datos de iFood." />
       </p>
     </div>
   )
