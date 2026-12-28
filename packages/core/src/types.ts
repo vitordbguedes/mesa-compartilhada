@@ -73,7 +73,7 @@ export interface MenuItem {
   units?: number
   promo?: PromoId
   /** outras formas de pedir o mesmo item */
-  aka?: { pt?: string[]; en?: string[] }
+  aka?: { pt?: string[]; en?: string[]; es?: string[] }
 }
 
 export type PromoId = 'beer' | 'soda' | 'pizza' | 'taco' | 'cocktail'

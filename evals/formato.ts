@@ -53,7 +53,7 @@ const normalizeAudience = (who: string, except: string) => {
 }
 
 export function toParts(x: Interpretation): Parts {
-  const out: Parts = { items: new Map(), unknown: x.unresolved.map((u) => fold(u.text)) }
+  const out: Parts = { items: new Map(), unknown: x.unresolved.map((u) => fold(u.text).split(' ')[0] as string) }
   for (const i of x.intents) {
     if (i.op === 'remove') {
       out.items.set(`- ${i.item}`, { qty: '', audience: '' })

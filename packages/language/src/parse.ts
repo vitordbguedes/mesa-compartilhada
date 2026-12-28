@@ -1,11 +1,12 @@
-import type { Person, Venue } from '@mesa/core'
+import type { Locale, Person, Venue } from '@mesa/core'
 import type { Audience, Intent, Interpretation, Span, Unresolved } from './contract.ts'
 import { buildLexicon, findItems, findPerson, type Lexicon } from './lexicon.ts'
+import { isSpanish, toPortuguese } from './spanish.ts'
 import { similar, tokenize, type Token } from './text.ts'
 import { ADD, AND, CHAT, DET, DRINK, EXCEPT, isFood, NOT, NUMBERS, REMOVE, repair, SWAP, TABLE, TO, WANTS } from './words.ts'
 
 /**
- * Interpretador local de pedidos em português e inglês.
+ * Interpretador local de pedidos em português, inglês e espanhol.
  *
  * Não é um modelo. Acha os itens do cardápio na frase, depois lê o que sobra: quantidade, destino,
  * exceção, troca. O que sobra sem explicação vira "não achei", para o app perguntar em vez de
@@ -28,12 +29,16 @@ const isToken = (t: Token | undefined, ...xs: string[]): boolean => !!t && xs.in
 const PORTUGUESE = /\b(pra|pro|para|de|com|um|uma|duas|dois|quero|e)\b/
 const is = (s: Sym | undefined, ...xs: string[]): boolean => s?.t === 'word' && xs.includes(s.w)
 
-const cache = new WeakMap<Venue, Lexicon>()
+const cache = { usual: new WeakMap<Venue, Lexicon>(), spanish: new WeakMap<Venue, Lexicon>() }
 
-export function interpret(text: string, venue: Venue, people: readonly Pick<Person, 'id' | 'name'>[]): Interpretation {
-  let lex = cache.get(venue)
-  if (!lex) cache.set(venue, (lex = buildLexicon(venue)))
-  const tokens = tokenize(text)
+/** `screen` é o idioma da tela. Só desempata: quem manda é a frase. */
+export function interpret(text: string, venue: Venue, people: readonly Pick<Person, 'id' | 'name'>[], screen?: Locale): Interpretation {
+  const raw = tokenize(text)
+  const spanish = isSpanish(text, raw, venue, screen)
+  const known = spanish ? cache.spanish : cache.usual
+  let lex = known.get(venue)
+  if (!lex) known.set(venue, (lex = buildLexicon(venue, spanish)))
+  const tokens = spanish ? toPortuguese(raw) : raw
   const { syms, unresolved } = classify(tokens, lex, people)
   return { source: 'local', ...read(syms, unresolved) }
 }
@@ -60,6 +65,11 @@ function classify(tokens: Token[], lex: Lexicon, people: readonly Pick<Person, '
     const before = tokens[m.from - 1]
     const extra = (t: Token | undefined, i: number) => !!t && !t.sep && !taken[i] && isFood(t.norm)
     const to = extra(after, m.to + 1) ? m.to + 2 : m.to
+    // "torta de frango" em um cardápio sem torta: o frango é o recheio, não o pedido
+    if (to === m.to && isToken(before, 'de', 'da', 'do', 'of') && extra(tokens[m.from - 2], m.from - 2)) {
+      missing.push({ from: m.from - 2, to: m.to })
+      return false
+    }
     const from = to === m.to && !PORTUGUESE.test(tokens.map((t) => t.norm).join(' ')) && extra(before, m.from - 1) ? m.from - 1 : m.from
     if (to === m.to && from === m.from) return true
     missing.push({ from, to })
@@ -175,7 +185,8 @@ function read(syms: Sym[], unresolved: Unresolved[]): Pick<Interpretation, 'inte
       i++
       continue
     }
-    if (is(s, 'nao', 'no') && syms.slice(i, i + 4).some((x) => is(x, 'mais', 'more', 'longer'))) {
+    const refuses = isWord(s, NOT) && syms[i - 1]?.t !== 'name' && (is(next, 'quero', 'want') || is(syms[i + 2], 'quero', 'want'))
+    if (refuses || (is(s, 'nao', 'no') && syms.slice(i, i + 4).some((x) => is(x, 'mais', 'more', 'longer')))) {
       op = 'remove'
       i++
       continue
@@ -407,7 +418,8 @@ function readAudience(syms: Sym[], i: number, ctx: Context): Found | null {
     return done(audience(tail?.kind ?? 'table'), tail?.to ?? each, { each: true })
   }
 
-  const prep = isWord(s, TO)
+  // "a mí" e "pra mim"
+  const prep = isWord(s, TO) || (is(s, 'a') && is(syms[i + 1], 'mim'))
   let k = prep ? i + 1 : i
   while (isWord(syms[k], DET) && !(is(syms[k], 'todo') && !is(syms[k + 1], 'mundo'))) k++
   if (is(syms[k], 'todo') && is(syms[k + 1], 'mundo')) k++

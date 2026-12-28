@@ -1,5 +1,6 @@
-import type { Person, Venue } from '@mesa/core'
-import { similar, tokenize, type Token } from './text.ts'
+import { VENUES, type Person, type Venue } from '@mesa/core'
+import { toPortuguese } from './spanish.ts'
+import { similar, stems, tokenize, type Token } from './text.ts'
 import { AND, isFood, known } from './words.ts'
 
 /** Palavras que ligam o nome do prato e podem faltar ou sobrar: "mandioca frita", "mandioca, a frita". */
@@ -21,10 +22,23 @@ export interface Lexicon {
   phrases: Phrase[]
 }
 
-export function buildLexicon(venue: Venue): Lexicon {
+/**
+ * Toda palavra que está em algum cardápio, em qualquer idioma. Uma delas nunca é erro de digitação
+ * de outra: sem isso, "fritas" lia "frutas" onde não há batata frita com esse nome.
+ */
+const REAL = new Set(
+  VENUES.flatMap((v) => v.items).flatMap((i) =>
+    [...Object.values(i.name), ...Object.values(i.aka ?? {}).flat()].flatMap((s) => tokenize(s).flatMap((t) => (t.sep ? [] : stems(t.norm)))),
+  ),
+)
+const isReal = (w: string) => known(w) || isFood(w) || stems(w).some((x) => REAL.has(x))
+
+/** O cardápio em português e inglês. Com `spanish`, entram também os nomes em espanhol. */
+export function buildLexicon(venue: Venue, spanish = false): Lexicon {
   const phrases: Phrase[] = []
   const add = (item: string, text: string, official: boolean) => {
-    const tokens = tokenize(text).filter((t) => !t.sep)
+    const all = tokenize(text)
+    const tokens = (spanish ? toPortuguese(all) : all).filter((t) => !t.sep)
     const words = tokens.map((t) => t.norm).filter((w) => !LINK.has(w) && !AND.has(w) && !PACK.has(w))
     if (words.length) phrases.push({ item, words, hasAnd: tokens.some((t) => AND.has(t.norm)), official })
   }
@@ -32,6 +46,9 @@ export function buildLexicon(venue: Venue): Lexicon {
     add(i.id, i.name.pt, true)
     add(i.id, i.name.en, true)
     for (const s of [...(i.aka?.pt ?? []), ...(i.aka?.en ?? [])]) add(i.id, s, false)
+    if (!spanish) continue
+    add(i.id, i.name.es, true)
+    for (const s of i.aka?.es ?? []) add(i.id, s, false)
   }
   return { venue: venue.id, phrases }
 }
@@ -63,7 +80,7 @@ function matchAt(p: Phrase, tokens: readonly Token[], at: number, prefix: readon
       const t = tokens[i]
       if (!t || t.sep) return null
       const near = similar(t.norm, word)
-      const s = near < 0.98 && (known(t.norm) || isFood(t.norm)) ? 0 : near
+      const s = near < 0.98 && isReal(t.norm) ? 0 : near
       if (s > 0) {
         score += s
         i++
