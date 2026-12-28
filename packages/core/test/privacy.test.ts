@@ -54,7 +54,7 @@ describe('o que cada um vê', () => {
   })
 
   it('nenhum id de regra, nível ou nome escapa', () => {
-    const words = [...RULES.map((r) => r.id), ...RULES.map((r) => r.label.pt), ...Object.values(LEVEL).flatMap((l) => [`"${l.pt}"`, `"${l.en}"`])]
+    const words = [...RULES.map((r) => r.id), ...RULES.flatMap((r) => [r.label.pt, r.label.es]), ...Object.values(LEVEL).flatMap((l) => [`"${l.pt}"`, `"${l.en}"`, `"${l.es}"`])]
     fc.assert(
       fc.property(situation, ({ people, order }) => {
         const table = JSON.stringify(tableView(order, people))

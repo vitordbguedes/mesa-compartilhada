@@ -12,16 +12,16 @@ export function Menu() {
   const { venue, people, act, order } = useTable()
   const [find, setFind] = useState('')
   const wanted = plain(find.trim())
-  const items = venue.items.filter((i) => !wanted || plain(`${i.name.pt} ${i.name.en} ${i.about[l]}`).includes(wanted))
+  const items = venue.items.filter((i) => !wanted || plain(`${i.name.pt} ${i.name.en} ${i.name.es} ${i.about[l]}`).includes(wanted))
   return (
     <section className="menu">
       <header>
         <h2>
-          <T pt={`Cardápio do ${venue.name}`} en={`Menu at ${venue.name}`} />
+          <T pt={`Cardápio do ${venue.name}`} en={`Menu at ${venue.name}`} es={`Menú de ${venue.name}`} />
         </h2>
         <label className="field">
           <span>
-            <T pt="Procurar prato" en="Find a dish" />
+            <T pt="Procurar prato" en="Find a dish" es="Buscar un plato" />
           </span>
           <input type="search" value={find} onChange={(e) => setFind(e.target.value)} />
         </label>
@@ -45,10 +45,10 @@ export function Menu() {
                     <p className="about">{t(i.about)}</p>
                     <p>
                       <span className={can === 0 ? 'ribbon' : undefined}>
-                        <T pt={`${can} de ${people.length} podem`} en={`${can} of ${people.length} can have it`} />
+                        <T pt={`${can} de ${people.length} podem`} en={`${can} of ${people.length} can have it`} es={`${can} de ${people.length} pueden`} />
                       </span>
                       <button type="button" disabled={can === 0 || there} onClick={() => act({ do: 'add', item: i.id })}>
-                        {there ? <T pt="Na mesa" en="On the table" /> : <T pt="Pedir para a mesa" en="Order for the table" />}
+                        {there ? <T pt="Na mesa" en="On the table" es="En la mesa" /> : <T pt="Pedir para a mesa" en="Order for the table" es="Pedir para la mesa" />}
                       </button>
                     </p>
                   </li>
@@ -60,7 +60,7 @@ export function Menu() {
       })}
       {items.length === 0 && (
         <p>
-          <T pt="Nenhum prato com esse nome." en="No dish with that name." />
+          <T pt="Nenhum prato com esse nome." en="No dish with that name." es="Ningún plato con ese nombre." />
         </p>
       )}
     </section>

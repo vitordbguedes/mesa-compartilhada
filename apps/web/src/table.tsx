@@ -1,4 +1,4 @@
-import { createContext, use, useMemo, useReducer, type ReactNode } from 'react'
+import { createContext, use, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import {
   bill, cover, generateTable, itemById, sampleFor, selfView, settle, sizeFor, ticket, venueById, withoutFood,
   type Bill, type Choice, type Cover, type Locale, type Order, type Person, type Scene, type SettledLine, type Ticket, type Venue,
@@ -10,10 +10,12 @@ export const FIRST: Record<Scene, Record<Locale, string>> = {
   bar: {
     pt: 'Camarão ao alho pra mesa, balde de cerveja pra quem bebe e uma cerveja 0,0% pro Wesley',
     en: 'Garlic shrimp for the table, a bucket of beer for those who drink and a 0.0% beer for Wesley',
+    es: 'Garlic shrimp for the table, a bucket of beer for those who drink and a 0.0% beer for Wesley',
   },
   home: {
     pt: 'Mezze e falafel pra mesa, uma lata de cola zero pra Rosa e água com gás pra quem não bebe',
     en: 'Mezze and falafel for the table, one cola zero for Rosa and sparkling water for those who do not drink',
+    es: 'Mezze and falafel for the table, one cola zero for Rosa and sparkling water for those who do not drink',
   },
 }
 const FIRST_VENUE: Record<Scene, string> = { bar: 'quintal', home: 'libano' }
@@ -175,8 +177,16 @@ export interface Table extends TableState {
 
 const Context = createContext<Table | null>(null)
 
+const OPENING = new Set(Object.values(FIRST).flatMap((byLocale) => Object.values(byLocale)))
+
 export function TableProvider({ children, locale }: { children: ReactNode; locale: Locale }) {
   const [{ now, past }, act] = useReducer(reduceHistory, null, () => ({ past: [], now: opening('bar', locale) }))
+  const seen = useRef(locale)
+  useEffect(() => {
+    if (seen.current === locale) return
+    seen.current = locale
+    if (past.length === 0 && now.said && OPENING.has(now.said.text)) act({ do: 'restart', locale })
+  }, [locale, now.said, past.length])
   const table = useMemo<Table>(() => {
     const { order, people } = now
     const settled = settle(order, people)

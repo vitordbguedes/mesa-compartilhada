@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { list, rankVenues, SAMPLE_HOME } from '@mesa/core'
-import { T, useLocale } from '../locale.tsx'
+import { T, say, useLocale } from '../locale.tsx'
 
 const MAX = 10
 
@@ -13,22 +13,22 @@ export function Ranking() {
   const top = ranks[0]
   return (
     <figure className="ranking">
-      <div className="faults" role="group" aria-label={l === 'pt' ? 'Ordenar por' : 'Sort by'}>
+      <div className="faults" role="group" aria-label={say(l, 'Ordenar por', 'Sort by', 'Ordenar por')}>
         <button type="button" aria-pressed={by === 'mean'} onClick={() => setBy('mean')}>
-          <T pt="Pela média da mesa" en="By the table average" />
+          <T pt="Pela média da mesa" en="By the table average" es="Por la media de la mesa" />
         </button>
         <button type="button" aria-pressed={by === 'worst'} onClick={() => setBy('worst')}>
-          <T pt="Por quem tem menos opção" en="By the person with fewest options" />
+          <T pt="Por quem tem menos opção" en="By the person with fewest options" es="Por quien tiene menos opciones" />
         </button>
       </div>
       <figcaption>
-        <T pt="Pratos que cada uma das 8 pessoas pode pedir, por restaurante" en="Dishes each of the 8 people can order, by restaurant" />
+        <T pt="Pratos que cada uma das 8 pessoas pode pedir, por restaurante" en="Dishes each of the 8 people can order, by restaurant" es="Platos que cada una de las 8 personas puede pedir, por restaurante" />
       </figcaption>
       <table>
         <thead>
           <tr>
             <th scope="col">
-              <T pt="Restaurante" en="Restaurant" />
+              <T pt="Restaurante" en="Restaurant" es="Restaurante" />
             </th>
             <td className="axis" aria-hidden="true">
               <div>
@@ -40,10 +40,10 @@ export function Ranking() {
               </div>
             </td>
             <th scope="col" className="num">
-              <T pt="Média" en="Average" />
+              <T pt="Média" en="Average" es="Media" />
             </th>
             <th scope="col" className="num">
-              <T pt="Menor" en="Fewest" />
+              <T pt="Menor" en="Fewest" es="Menos" />
             </th>
           </tr>
         </thead>
@@ -67,8 +67,8 @@ export function Ranking() {
                         style={{ left: `${(n / MAX) * 100}%` }}
                         tabIndex={0}
                         role="img"
-                        aria-label={l === 'pt' ? `${list(who.map(name), l)}: ${n} pratos` : `${list(who.map(name), l)}: ${n} dishes`}
-                        data-tip={`${list(who.map(name), l)}: ${n} ${l === 'pt' ? (n === 1 ? 'prato' : 'pratos') : n === 1 ? 'dish' : 'dishes'}`}
+                        aria-label={say(l, `${list(who.map(name), l)}: ${n} pratos`, `${list(who.map(name), l)}: ${n} dishes`, `${list(who.map(name), l)}: ${n} platos`)}
+                        data-tip={`${list(who.map(name), l)}: ${n} ${say(l, n === 1 ? 'prato' : 'pratos', n === 1 ? 'dish' : 'dishes', n === 1 ? 'plato' : 'platos')}`}
                       >
                         {who.length > 1 ? who.length : ''}
                       </span>
@@ -78,7 +78,7 @@ export function Ranking() {
                 <td className="num">{number(r.mean, 1)}</td>
                 <td className="num">
                   {r.min}
-                  <span>{r.worst.length > 2 ? (l === 'pt' ? `${r.worst.length} pessoas` : `${r.worst.length} people`) : list(r.worst.map(name), l)}</span>
+                  <span>{r.worst.length > 2 ? say(l, `${r.worst.length} pessoas`, `${r.worst.length} people`, `${r.worst.length} personas`) : list(r.worst.map(name), l)}</span>
                 </td>
               </tr>
             )
@@ -97,6 +97,11 @@ export function Ranking() {
               by === 'mean'
                 ? `By the average, ${top.venue.name} wins. ${list(top.worst.map(name), 'en')} would have only ${top.min} dishes.`
                 : `This way ${top.venue.name} wins. Nobody has fewer than ${top.min} dishes.`
+            }
+            es={
+              by === 'mean'
+                ? `Por la media gana ${top.venue.name}. ${list(top.worst.map(name), 'es')} tendría solo ${top.min} platos.`
+                : `Así gana ${top.venue.name}. Nadie queda con menos de ${top.min} platos.`
             }
           />
         )}

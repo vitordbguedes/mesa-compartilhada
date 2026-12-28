@@ -5,11 +5,11 @@ import { venueById } from './menus.ts'
 
 /** Desconto por quantidade. As faixas são hipótese do protótipo, não preço de mercado. */
 export const PROMOS: Record<PromoId, { label: Text; tiers: { min: number; pct: number }[] }> = {
-  beer: { label: { pt: 'cervejas', en: 'beers' }, tiers: [{ min: 6, pct: 10 }, { min: 12, pct: 15 }] },
-  soda: { label: { pt: 'refrigerantes', en: 'sodas' }, tiers: [{ min: 6, pct: 10 }, { min: 12, pct: 15 }] },
-  pizza: { label: { pt: 'pizzas', en: 'pizzas' }, tiers: [{ min: 3, pct: 10 }, { min: 5, pct: 15 }] },
-  taco: { label: { pt: 'porções de taco', en: 'taco plates' }, tiers: [{ min: 4, pct: 10 }, { min: 8, pct: 15 }] },
-  cocktail: { label: { pt: 'drinks', en: 'cocktails' }, tiers: [{ min: 4, pct: 10 }, { min: 8, pct: 15 }] },
+  beer: { label: { pt: 'cervejas', en: 'beers', es: 'cervezas' }, tiers: [{ min: 6, pct: 10 }, { min: 12, pct: 15 }] },
+  soda: { label: { pt: 'refrigerantes', en: 'sodas', es: 'refrescos' }, tiers: [{ min: 6, pct: 10 }, { min: 12, pct: 15 }] },
+  pizza: { label: { pt: 'pizzas', en: 'pizzas', es: 'pizzas' }, tiers: [{ min: 3, pct: 10 }, { min: 5, pct: 15 }] },
+  taco: { label: { pt: 'porções de taco', en: 'taco plates', es: 'raciones de taco' }, tiers: [{ min: 4, pct: 10 }, { min: 8, pct: 15 }] },
+  cocktail: { label: { pt: 'drinks', en: 'cocktails', es: 'cócteles' }, tiers: [{ min: 4, pct: 10 }, { min: 8, pct: 15 }] },
 }
 
 export interface Share {
@@ -118,8 +118,8 @@ export function payment(person: Person, b: PersonBill): Payment {
     ...(rest > 0
       ? {
           note: short
-            ? { pt: 'O saldo do vale não cobriu toda a comida.', en: 'The voucher balance did not cover all the food.' }
-            : { pt: 'O vale paga a comida. Álcool, gorjeta e entrega ficam no Pix.', en: 'The voucher pays for food. Alcohol, tip and delivery go to Pix.' },
+            ? { pt: 'O saldo do vale não cobriu toda a comida.', en: 'The voucher balance did not cover all the food.', es: 'El saldo del vale no cubrió toda la comida.' }
+            : { pt: 'O vale paga a comida. Álcool, gorjeta e entrega ficam no Pix.', en: 'The voucher pays for food. Alcohol, tip and delivery go to Pix.', es: 'El vale paga la comida. El alcohol, la propina y la entrega van por Pix.' },
         }
       : {}),
   }

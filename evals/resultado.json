@@ -66,55 +66,65 @@
         "text": "João e Samir vão de nhoque",
         "lido": {
           "pt": "nhoque para João e Samir, e avisou que não achou “vão”",
-          "en": "gnocchi for João and Samir, and a warning that it could not find “vão”"
+          "en": "gnocchi for João and Samir, and a warning that it could not find “vão”",
+          "es": "ñoquis para João y Samir, y avisó que no encontró “vão”"
         },
         "causa": {
           "pt": "verbo fora da lista de conversa",
-          "en": "verb missing from the small talk list"
+          "en": "verb missing from the small talk list",
+          "es": "verbo fuera de la lista de conversación"
         }
       },
       {
         "text": "Mezze pra todo mundo, tirando a Mel",
         "lido": {
           "pt": "mezze para todos",
-          "en": "mezze for everyone"
+          "en": "mezze for everyone",
+          "es": "mezze para todos"
         },
         "causa": {
           "pt": "erro do gabarito: a avaliação carregou a mesa do bar, onde a Mel não está",
-          "en": "mistake in the answer key: the test loaded the bar table, where Mel is not sitting"
+          "en": "mistake in the answer key: the test loaded the bar table, where Mel is not sitting",
+          "es": "error de la clave: la evaluación cargó la mesa del bar, donde Mel no está"
         }
       },
       {
         "text": "hamburguer de frango crocante pra larisa",
         "lido": {
           "pt": "o burger certo para a Larissa, e avisou que não achou “crocante”",
-          "en": "the right burger for Larissa, and a warning that it could not find “crocante”"
+          "en": "the right burger for Larissa, and a warning that it could not find “crocante”",
+          "es": "el burger correcto para Larissa, y avisó que no encontró “crocante”"
         },
         "causa": {
           "pt": "faltava tratar hambúrguer e burger como a mesma palavra",
-          "en": "hambúrguer and burger were not treated as the same word"
+          "en": "hambúrguer and burger were not treated as the same word",
+          "es": "faltaba tratar hambúrguer y burger como la misma palabra"
         }
       },
       {
         "text": "Gente, vou pedir uma mandioca, beleza? E pra mim uma caipirinha",
         "lido": {
           "pt": "mandioca para quem falou e caipirinha sem destino",
-          "en": "cassava for the speaker and a caipirinha for nobody in particular"
+          "en": "cassava for the speaker and a caipirinha for nobody in particular",
+          "es": "yuca para quien habló y caipirinha sin destino"
         },
         "causa": {
           "pt": "o destino da segunda frase colou no item da primeira",
-          "en": "the audience of the second sentence stuck to the dish in the first"
+          "en": "the audience of the second sentence stuck to the dish in the first",
+          "es": "el destino de la segunda frase se pegó al ítem de la primera"
         }
       },
       {
         "text": "Uma porção de coxinha pra mesa",
         "lido": {
           "pt": "uma cola para a mesa",
-          "en": "one cola for the table"
+          "en": "one cola for the table",
+          "es": "una cola para la mesa"
         },
         "causa": {
           "pt": "tolerância demais a erro de digitação: coxinha e coquinha diferem em uma letra",
-          "en": "too much tolerance for typos: coxinha and coquinha are one letter apart"
+          "en": "too much tolerance for typos: coxinha and coquinha are one letter apart",
+          "es": "demasiada tolerancia a errores de tipeo: coxinha y coquinha difieren en una letra"
         }
       }
     ]

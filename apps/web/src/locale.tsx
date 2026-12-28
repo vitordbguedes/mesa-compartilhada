@@ -1,7 +1,7 @@
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Locale, Text } from '@mesa/core'
 
-/** O portfólio fala cinco línguas e este site, duas. Espanhol, italiano e francês abrem em inglês. */
+/** O portfólio fala cinco línguas e este site, três. Italiano e francês abrem em inglês. */
 type Site = 'pt' | 'en' | 'es' | 'it' | 'fr'
 const SITES: Site[] = ['pt', 'en', 'es', 'it', 'fr']
 const KEY = 'vg-lang'
@@ -20,6 +20,10 @@ function firstSite(): Site {
   }
 }
 
+const asLocale = (site: Site): Locale => (site === 'pt' || site === 'es' ? site : 'en')
+
+export const htmlLang = (l: Locale) => (l === 'pt' ? 'pt-BR' : l === 'es' ? 'es' : 'en')
+
 interface Speak {
   l: Locale
   t: (x: Text) => string
@@ -33,14 +37,14 @@ const Context = createContext<Speak | null>(null)
 
 export function LocaleProvider({ children, initial }: { children: ReactNode; initial?: Locale }) {
   const [site, setSite] = useState<Site>(() => initial ?? firstSite())
-  const l: Locale = site === 'pt' ? 'pt' : 'en'
+  const l: Locale = asLocale(site)
 
   useEffect(() => {
-    document.documentElement.lang = l === 'pt' ? 'pt-BR' : 'en'
+    document.documentElement.lang = htmlLang(l)
   }, [l])
 
   const speak = useMemo<Speak>(() => {
-    const tag = l === 'pt' ? 'pt-BR' : 'en-US'
+    const tag = l === 'pt' ? 'pt-BR' : l === 'es' ? 'es-ES' : 'en-US'
     const real = new Intl.NumberFormat(tag, { style: 'currency', currency: 'BRL' })
     return {
       l,
@@ -53,6 +57,11 @@ export function LocaleProvider({ children, initial }: { children: ReactNode; ini
           localStorage.setItem(KEY, next)
         } catch {
           // navegação privada: a escolha vale só para esta aba
+        }
+        if (typeof location !== 'undefined') {
+          const url = new URL(location.href)
+          url.searchParams.set('lang', next)
+          history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
         }
       },
       portfolio: site === 'pt' ? PORTFOLIO : `${PORTFOLIO}${site}/`,
@@ -68,7 +77,13 @@ export function useLocale(): Speak {
   return speak
 }
 
-/** Um texto nas duas línguas, no lugar onde ele aparece. */
-export function T({ pt, en }: { pt: ReactNode; en: ReactNode }) {
-  return useLocale().l === 'pt' ? pt : en
+/** Um texto nas três línguas, no lugar onde ele aparece. */
+export function T({ pt, en, es }: { pt: ReactNode; en: ReactNode; es: ReactNode }) {
+  const { l } = useLocale()
+  return l === 'pt' ? pt : l === 'es' ? es : en
+}
+
+/** Frase curta nas três línguas, para atributos e interpolação. */
+export function say(l: Locale, pt: string, en: string, es: string): string {
+  return l === 'pt' ? pt : l === 'es' ? es : en
 }

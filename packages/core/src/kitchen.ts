@@ -1,4 +1,4 @@
-import type { Allergen, MenuItem, Order, Person, Station, Text } from './types.ts'
+import type { Allergen, Locale, MenuItem, Order, Person, Station, Text } from './types.ts'
 import { questionId, type SettledLine } from './settle.ts'
 import { allergensOf, traces } from './cross.ts'
 import { INGREDIENT, isAllergen, list, STATION } from './vocab.ts'
@@ -34,30 +34,43 @@ export interface Ticket {
   steps: Text[]
 }
 
-const both = (f: (l: 'pt' | 'en') => string): Text => ({ pt: f('pt'), en: f('en') })
-const names = (xs: readonly Allergen[], l: 'pt' | 'en') => list(xs.map((a) => INGREDIENT[a][l]), l)
-const seatsText = (xs: readonly number[], l: 'pt' | 'en') =>
-  l === 'pt' ? `${xs.length > 1 ? 'dos lugares' : 'do lugar'} ${list(xs.map(String), l)}` : `${xs.length > 1 ? 'seats' : 'seat'} ${list(xs.map(String), l)}`
+const all = (f: (l: Locale) => string): Text => ({ pt: f('pt'), en: f('en'), es: f('es') })
+const names = (xs: readonly Allergen[], l: Locale) => list(xs.map((a) => INGREDIENT[a][l]), l)
+const seatsText = (xs: readonly number[], l: Locale) =>
+  l === 'pt'
+    ? `${xs.length > 1 ? 'dos lugares' : 'do lugar'} ${list(xs.map(String), l)}`
+    : l === 'es'
+      ? `${xs.length > 1 ? 'de los asientos' : 'del asiento'} ${list(xs.map(String), l)}`
+      : `${xs.length > 1 ? 'seats' : 'seat'} ${list(xs.map(String), l)}`
 
 /** "ALÉRGICOS: CONTÉM CRUSTÁCEOS (CAMARÃO) E GLÚTEN", no formato da rotulagem de embalados. */
 export function allergenLabel(item: MenuItem): Text | null {
   const found = item.contains.filter(isAllergen)
   if (!found.length) return null
-  const word = (a: Allergen, l: 'pt' | 'en') =>
+  const word = (a: Allergen, l: Locale) =>
     item.species && (a === 'crustaceans' || a === 'fish' || a === 'molluscs') ? `${INGREDIENT[a][l]} (${item.species[l]})` : INGREDIENT[a][l]
   return {
     pt: `ALÉRGICOS: CONTÉM ${list(found.map((a) => word(a, 'pt')), 'pt').toUpperCase()}`,
     en: `ALLERGENS: CONTAINS ${list(found.map((a) => word(a, 'en')), 'en').toUpperCase()}`,
+    es: `ALÉRGENOS: CONTIENE ${list(found.map((a) => word(a, 'es')), 'es').toUpperCase()}`,
   }
 }
 
-const ASK: Record<'fryer' | 'grill' | 'stove' | 'oven' | 'cold', (a: string, l: 'pt' | 'en') => string> = {
-  fryer: (a, l) => (l === 'pt' ? `Dá para fritar em óleo que não recebeu ${a}?` : `Can you fry it in oil that has not touched ${a}?`),
-  grill: (a, l) => (l === 'pt' ? `Dá para usar frigideira limpa, sem contato com ${a}?` : `Can you use a clean pan, with no contact with ${a}?`),
-  stove: (a, l) => (l === 'pt' ? `Dá para usar panela e colher limpas, sem contato com ${a}?` : `Can you use a clean pot and spoon, with no contact with ${a}?`),
-  oven: (a, l) => (l === 'pt' ? `Dá para assar em forma separada, longe de ${a}?` : `Can you bake it on a separate tray, away from ${a}?`),
+const ASK: Record<'fryer' | 'grill' | 'stove' | 'oven' | 'cold', (a: string, l: Locale) => string> = {
+  fryer: (a, l) =>
+    l === 'pt' ? `Dá para fritar em óleo que não recebeu ${a}?` : l === 'es' ? `¿Se puede freír en aceite que no haya tocado ${a}?` : `Can you fry it in oil that has not touched ${a}?`,
+  grill: (a, l) =>
+    l === 'pt' ? `Dá para usar frigideira limpa, sem contato com ${a}?` : l === 'es' ? `¿Se puede usar una sartén limpia, sin contacto con ${a}?` : `Can you use a clean pan, with no contact with ${a}?`,
+  stove: (a, l) =>
+    l === 'pt' ? `Dá para usar panela e colher limpas, sem contato com ${a}?` : l === 'es' ? `¿Se pueden usar olla y cuchara limpias, sin contacto con ${a}?` : `Can you use a clean pot and spoon, with no contact with ${a}?`,
+  oven: (a, l) =>
+    l === 'pt' ? `Dá para assar em forma separada, longe de ${a}?` : l === 'es' ? `¿Se puede hornear en una bandeja aparte, lejos de ${a}?` : `Can you bake it on a separate tray, away from ${a}?`,
   cold: (a, l) =>
-    l === 'pt' ? `Dá para montar com tábua, faca e luvas limpas, sem contato com ${a}?` : `Can you plate it with a clean board, knife and gloves, with no contact with ${a}?`,
+    l === 'pt'
+      ? `Dá para montar com tábua, faca e luvas limpas, sem contato com ${a}?`
+      : l === 'es'
+        ? `¿Se puede emplatar con tabla, cuchillo y guantes limpios, sin contacto con ${a}?`
+        : `Can you plate it with a clean board, knife and gloves, with no contact with ${a}?`,
 }
 
 export function ticket(order: Order, people: readonly Person[], settled: readonly SettledLine[]): Ticket {
@@ -85,7 +98,7 @@ export function ticket(order: Order, people: readonly Person[], settled: readonl
           item: item.name,
           station: item.station,
           allergens: risk,
-          text: both((l) => ASK[item.station as keyof typeof ASK](names(risk, l), l)),
+          text: all((l) => ASK[item.station as keyof typeof ASK](names(risk, l), l)),
           ...(answer ? { answer } : {}),
         })
       }
@@ -114,34 +127,48 @@ function steps(order: Order, plates: readonly Plate[], lines: Ticket['lines']): 
   const out: Text[] = []
   if (eating.length) {
     const seats = eating.map((p) => p.seat)
-    out.push(both((l) => (l === 'pt' ? `Fazer primeiro os pratos ${seatsText(seats, l)}.` : `Cook the dishes for ${seatsText(seats, l)} first.`)))
+    out.push(
+      all((l) =>
+        l === 'pt' ? `Fazer primeiro os pratos ${seatsText(seats, l)}.` : l === 'es' ? `Preparar primero los platos ${seatsText(seats, l)}.` : `Cook the dishes for ${seatsText(seats, l)} first.`,
+      ),
+    )
     const stations = [...new Set(eating.flatMap((p) => p.dishes.map((d) => d.station)))].filter((s) => s !== 'bar')
     if (stations.length)
       out.push(
-        both((l) => {
+        all((l) => {
           const where = list(stations.map((s) => STATION[s][l]), l)
-          return l === 'pt' ? `Limpar antes: ${where}. Lavar as mãos e trocar as luvas.` : `Clean first: ${where}. Wash hands and change gloves.`
+          return l === 'pt'
+            ? `Limpar antes: ${where}. Lavar as mãos e trocar as luvas.`
+            : l === 'es'
+              ? `Limpiar antes: ${where}. Lavarse las manos y cambiar los guantes.`
+              : `Clean first: ${where}. Wash hands and change gloves.`
         }),
       )
     out.push(
-      both((l) =>
+      all((l) =>
         order.scene === 'home'
           ? l === 'pt'
             ? 'Embalar esses pratos à parte, lacrar e escrever o número do lugar na tampa.'
-            : 'Pack those dishes separately, seal them and write the seat number on the lid.'
+            : l === 'es'
+              ? 'Empaquetar esos platos aparte, precintarlos y escribir el número del asiento en la tapa.'
+              : 'Pack those dishes separately, seal them and write the seat number on the lid.'
           : l === 'pt'
             ? 'Servir esses pratos separados, com o número do lugar.'
-            : 'Serve those dishes separately, with the seat number.',
+            : l === 'es'
+              ? 'Servir esos platos por separado, con el número del asiento.'
+              : 'Serve those dishes separately, with the seat number.',
       ),
     )
   }
   const severe = plates.filter((p) => p.severe && exposed.some((l) => l.keepAway.includes(p.seat)))
   for (const p of severe)
     out.push(
-      both((l) =>
+      all((l) =>
         l === 'pt'
           ? `Lugar ${p.seat} reage até a vapor de ${names(p.avoid, l)}: servir longe dele.`
-          : `Seat ${p.seat} reacts even to vapor from ${names(p.avoid, l)}: serve it far from there.`,
+          : l === 'es'
+            ? `El asiento ${p.seat} reacciona incluso al vapor de ${names(p.avoid, l)}: servir lejos de ahí.`
+            : `Seat ${p.seat} reacts even to vapor from ${names(p.avoid, l)}: serve it far from there.`,
       ),
     )
   return out

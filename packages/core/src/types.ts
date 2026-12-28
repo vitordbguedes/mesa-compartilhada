@@ -1,7 +1,8 @@
-/** Texto nas duas línguas do produto. Toda frase que chega à tela nasce com as duas. */
+/** Texto nas três línguas da interface. Toda frase que chega à tela nasce com as três. */
 export interface Text {
   pt: string
   en: string
+  es: string
 }
 export type Locale = keyof Text
 

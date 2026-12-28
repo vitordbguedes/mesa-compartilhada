@@ -9,13 +9,14 @@ const needs = fc.uniqueArray(fc.constantFrom(...ruleIds), { maxLength: 8 })
 const item = fc.constantFrom(...ITEMS)
 
 describe('catálogo de regras', () => {
-  it('tem ids únicos, texto nas duas línguas e fundamento', () => {
+  it('tem ids únicos, texto nas três línguas e fundamento', () => {
     expect(new Set(ruleIds).size).toBe(RULES.length)
     for (const r of RULES) {
       expect(LEVELS).toContain(r.level)
       for (const t of [r.label, r.basis]) {
         expect(t.pt.length).toBeGreaterThan(3)
         expect(t.en.length).toBeGreaterThan(3)
+        expect(t.es.length).toBeGreaterThan(3)
       }
     }
   })
@@ -60,7 +61,7 @@ describe('decisão', () => {
     )
   })
 
-  it('traz o motivo mais forte primeiro e uma frase nas duas línguas', () => {
+  it('traz o motivo mais forte primeiro e uma frase nas três línguas', () => {
     fc.assert(
       fc.property(needs, item, (n, i) => {
         const { hits, verdict } = decide({ needs: n }, i)
@@ -70,6 +71,7 @@ describe('decisão', () => {
         for (const h of hits) {
           expect(explain(h, i).pt).toMatch(/\.$/)
           expect(explain(h, i).en).toMatch(/\.$/)
+          expect(explain(h, i).es).toMatch(/\.$/)
         }
       }),
     )
@@ -131,14 +133,14 @@ describe('traço na cozinha', () => {
 describe('cardápios', () => {
   it('prato com crustáceo, molusco ou peixe diz a espécie', () => {
     for (const i of ITEMS)
-      if (i.contains.some((c) => c === 'crustaceans' || c === 'molluscs' || c === 'fish')) expect(i.species?.pt, i.id).toBeTruthy()
+      if (i.contains.some((c) => c === 'crustaceans' || c === 'molluscs' || c === 'fish')) expect(i.species?.pt && i.species?.en && i.species?.es, i.id).toBeTruthy()
   })
 
   it('preço, porção e textos existem em todos os itens', () => {
     for (const i of ITEMS) {
       expect(Number.isInteger(i.price) && i.price > 0, i.id).toBe(true)
       expect(i.serves, i.id).toBeGreaterThan(0)
-      for (const t of [i.name, i.about]) expect(t.pt && t.en, i.id).toBeTruthy()
+      for (const t of [i.name, i.about]) expect(t.pt && t.en && t.es, i.id).toBeTruthy()
     }
   })
 })

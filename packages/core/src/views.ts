@@ -58,6 +58,7 @@ export interface SelfView {
 const KITCHEN_NO: Text = {
   pt: 'A cozinha respondeu que não consegue garantir o preparo separado.',
   en: 'The kitchen said it cannot guarantee separate preparation.',
+  es: 'La cocina respondió que no puede garantizar la preparación por separado.',
 }
 
 export function selfView(
