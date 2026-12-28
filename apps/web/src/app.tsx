@@ -5,12 +5,13 @@ import { Evaluation } from './pages/evaluation.tsx'
 import { FullTable } from './pages/full-table.tsx'
 import { Home } from './pages/home.tsx'
 import { Rules } from './pages/rules.tsx'
+import { ByLine, Seal } from './parts/signature.tsx'
 import type { Locale } from '@mesa/core'
 
 export const REPO = 'https://github.com/vitordbguedes/mesa-compartilhada'
 
 function Bar() {
-  const { l, setLocale, portfolio } = useLocale()
+  const { l, setLocale } = useLocale()
   const page = useRoute()
   const link = (to: string, id: string, pt: string, en: string, es: string) => (
     <a className="extra" href={to} aria-current={page === id ? 'page' : undefined}>
@@ -19,10 +20,10 @@ function Bar() {
   )
   return (
     <header className="bar">
-      <a href={portfolio}>Vitor Guedes</a>
       <a className="project" href="#/" aria-current={page === 'home' ? 'page' : undefined}>
         A mesa compartilhada
       </a>
+      <ByLine />
       <nav aria-label={say(l, 'Páginas do projeto', 'Project pages', 'Páginas del proyecto')}>
         {link('#/mesa', 'mesa', 'Mesa completa', 'Full table', 'Mesa completa')}
         {link('#/regras', 'regras', 'Regras', 'Rules', 'Reglas')}
@@ -70,7 +71,6 @@ function Page() {
 }
 
 function Foot() {
-  const { portfolio } = useLocale()
   return (
     <footer className="foot">
       <div>
@@ -105,10 +105,8 @@ function Foot() {
         <a href={REPO}>
           <T pt="Código no GitHub" en="Code on GitHub" es="Código en GitHub" />
         </a>
-        <a href={portfolio}>
-          <T pt="Portfólio" en="Portfolio" es="Portafolio" />
-        </a>
       </nav>
+      <Seal />
     </footer>
   )
 }

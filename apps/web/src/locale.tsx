@@ -5,7 +5,7 @@ import type { Locale, Text } from '@mesa/core'
 type Site = 'pt' | 'en' | 'es' | 'it' | 'fr'
 const SITES: Site[] = ['pt', 'en', 'es', 'it', 'fr']
 const KEY = 'vg-lang'
-const PORTFOLIO = 'https://vitordbguedes.github.io/vitor-guedes-portfolio/'
+export const PORTFOLIO = 'https://vitordbguedes.github.io/vitor-guedes-portfolio/'
 
 const asSite = (x: string | null): Site | null => SITES.find((s) => s === x) ?? null
 
@@ -30,7 +30,6 @@ interface Speak {
   money: (cents: number) => string
   number: (n: number, digits?: number) => string
   setLocale: (l: Locale) => void
-  portfolio: string
 }
 
 const Context = createContext<Speak | null>(null)
@@ -64,9 +63,8 @@ export function LocaleProvider({ children, initial }: { children: ReactNode; ini
           history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
         }
       },
-      portfolio: site === 'pt' ? PORTFOLIO : `${PORTFOLIO}${site}/`,
     }
-  }, [l, site])
+  }, [l])
 
   return <Context value={speak}>{children}</Context>
 }
