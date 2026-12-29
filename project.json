@@ -19,7 +19,7 @@
   },
   "site": "https://vitordbguedes.github.io/mesa-compartilhada/",
   "repo": "https://github.com/vitordbguedes/mesa-compartilhada",
-  "repo_publico": false,
+  "repo_publico": true,
   "dados": "ficticios",
   "numeros": [
     {
