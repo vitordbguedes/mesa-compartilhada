@@ -7,6 +7,7 @@ import { explain } from '../lib/reading.ts'
 import { say, T, useLocale } from '../locale.tsx'
 import type { Journey as Stage, JourneyData } from '../scene/journey-scene.ts'
 import { useTable } from '../table.tsx'
+import { UPRIGHT } from '../use-media.ts'
 
 const LEVELS = [...new Set(RULES.map((r) => r.level))]
 
@@ -87,7 +88,7 @@ export function Journey() {
     /** a etapa é a que está no meio da faixa de leitura; entre duas, a cena fica no caminho */
     const place = () => {
       // em tela estreita ou em pé vale o topo do texto, logo abaixo da cena; no computador, o centro da tela
-      const phone = matchMedia('(max-width: 819px), (max-aspect-ratio: 11/10)').matches
+      const phone = matchMedia(UPRIGHT).matches
       const mid = innerHeight * (phone ? 0.54 : 0.5)
       const at = steps.map((s) => {
         const r = s.getBoundingClientRect()

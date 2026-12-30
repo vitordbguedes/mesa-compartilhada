@@ -26,6 +26,8 @@ export function OrderField({ examples = TRY }: { examples?: Record<Locale, strin
         onSubmit={(e) => {
           e.preventDefault()
           sayOrder(text)
+          // no celular o teclado cobre a mesa: depois do pedido ele sai da frente
+          if (matchMedia('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur()
         }}
       >
         <label htmlFor="pedido">

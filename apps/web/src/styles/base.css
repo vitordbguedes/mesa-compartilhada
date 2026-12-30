@@ -28,7 +28,8 @@
   --ribbon: #bf2312;
   --text: 'Atkinson Hyperlegible Next', 'Verdana', sans-serif;
   --print: 'Atkinson Hyperlegible Mono', 'Consolas', monospace;
-  --gutter: max(20px, 4vw, calc((100vw - 1520px) / 2));
+  /* deitado, a margem também desvia do recorte da câmera */
+  --gutter: max(20px, 4vw, calc((100vw - 1520px) / 2), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   color-scheme: light;
 }
 
@@ -91,6 +92,18 @@ select {
 }
 button {
   cursor: pointer;
+  border-radius: 0;
+  touch-action: manipulation;
+}
+input[type='search'] {
+  appearance: none;
+}
+/* a mesma seta em todo navegador */
+select {
+  appearance: none;
+  /* no Safari o nome comprido da opção alargava a página inteira */
+  overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%231b1a17' stroke-width='2'/%3E%3C/svg%3E") right 14px center / 12px 8px no-repeat transparent;
 }
 :focus-visible {
   outline: 3px solid var(--ink);
@@ -148,8 +161,10 @@ th {
   background: transparent;
   font-size: 0.9375rem;
 }
-.choices button:hover {
-  background: rgb(27 26 23 / 0.08);
+@media (hover: hover) {
+  .choices button:hover {
+    background: rgb(27 26 23 / 0.08);
+  }
 }
 .choices button[aria-pressed='true'] {
   background: var(--ink);

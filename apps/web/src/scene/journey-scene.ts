@@ -3,6 +3,7 @@ import {
   PerspectiveCamera, PlaneGeometry, PointLight, Scene, Vector3, WebGLRenderer, type Texture,
 } from 'three'
 import { CANARY, dice, fiber, PAPER, PINK, print, RED, sheet, type Row } from './paper.ts'
+import { UPRIGHT } from '../use-media.ts'
 
 /** Tudo o que a cena mostra vem do pedido que está na mesa. */
 export interface JourneyData {
@@ -29,9 +30,7 @@ export interface Journey {
 
 const { lerp, clamp, smoothstep } = MathUtils
 const GAP = 9
-/** a cena em cima e o texto embaixo, como em journey.css */
-const STACKED = '(max-width: 819px), (max-aspect-ratio: 11/10)'
-const stacked = () => matchMedia(STACKED).matches
+const stacked = () => matchMedia(UPRIGHT).matches
 /** onde a câmera para em cada etapa: posição e alvo, relativos à estação */
 const STOPS = [
   { at: [-0.6, 2.7, 5.2], to: [0, 0.95, 0] },
@@ -62,7 +61,8 @@ export function createJourney(canvas: HTMLCanvasElement, calm: boolean): Journey
   scene.add(new AmbientLight('#fff8ee', 0.8))
   const key = new DirectionalLight('#fff6e8', 2.7)
   key.castShadow = true
-  key.shadow.mapSize.set(2048, 2048)
+  const shade = matchMedia('(pointer: coarse)').matches ? 1024 : 2048
+  key.shadow.mapSize.set(shade, shade)
   key.shadow.radius = 5
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.03
@@ -351,6 +351,8 @@ export function createJourney(canvas: HTMLCanvasElement, calm: boolean): Journey
     again()
   }
   addEventListener('pointermove', point, { passive: true })
+  // o celular pode tirar a memória de vídeo da página em segundo plano: ao voltar, desenha de novo
+  canvas.addEventListener('webglcontextrestored', poke)
 
   return {
     show(d) {
@@ -387,6 +389,7 @@ export function createJourney(canvas: HTMLCanvasElement, calm: boolean): Journey
       awake = false
       cancelAnimationFrame(frame)
       removeEventListener('pointermove', point)
+      canvas.removeEventListener('webglcontextrestored', poke)
       free(scene)
       grain.dispose()
       wide.dispose()

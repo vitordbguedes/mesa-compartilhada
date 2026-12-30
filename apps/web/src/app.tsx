@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { LocaleProvider, T, say, useLocale } from './locale.tsx'
+import { keepPlaceOnRotate } from './lib/rotate.ts'
 import { useRoute, useScroll, type Page } from './route.ts'
 import { TableProvider } from './table.tsx'
 import { Evaluation } from './pages/evaluation.tsx'
@@ -63,6 +64,7 @@ function Shell() {
   const { l, t } = useLocale()
   const page = useRoute()
   useScroll()
+  useEffect(keepPlaceOnRotate, [])
   useEffect(() => {
     document.title = t(TITLE[page])
   }, [page, t])

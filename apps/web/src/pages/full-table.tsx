@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { list, rankVenues, type Locale, type Scene } from '@mesa/core'
 import { T, say, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
-import { useMedia } from '../use-media.ts'
+import { SMALL, useMedia } from '../use-media.ts'
 import { Board, HungryBelow, Legend } from '../parts/board.tsx'
 import { KitchenCopy, KitchenLine, KitchenSteps } from '../parts/kitchen.tsx'
 import { Menu } from '../parts/menu.tsx'
@@ -29,7 +29,7 @@ export function FullTable() {
   const table = useTable()
   const { scene, people, venue, settled, order, bill, act, nameOf } = table
   const wide = useMedia('(min-width: 1180px)')
-  const down = useMedia('(max-width: 819px)')
+  const down = useMedia(SMALL)
   const [name, setName] = useState('')
   const ranks = rankVenues(scene, people)
   const here = ranks.find((r) => r.venue.id === venue.id)

@@ -1,8 +1,8 @@
 {
   "name": "@mesa/language",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@mesa/core": "1.2.0" }
+  "dependencies": { "@mesa/core": "1.3.0" }
 }

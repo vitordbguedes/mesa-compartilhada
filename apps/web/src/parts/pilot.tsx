@@ -8,12 +8,28 @@ export function PilotSize() {
   const [before, setBefore] = useState(20)
   const [after, setAfter] = useState(30)
   const [perNight, setPerNight] = useState(12)
+  const [draft, setDraft] = useState<{ id: string; text: string } | null>(null)
   const need = tablesPerGroup(before / 100, after / 100)
   const nights = Math.ceil((need * 2) / perNight)
   const field = (id: string, label: string, value: number, set: (n: number) => void, max: number) => (
     <label className="blank">
       <span className="sr">{label}</span>
-      <input id={id} type="number" inputMode="numeric" min={1} max={max} value={value} onChange={(e) => set(Math.max(1, Math.min(max, Math.round(Number(e.target.value)) || 1)))} />
+      {/* apagar tudo para escrever outro número é permitido: a conta espera, e ao sair o campo volta a ter valor */}
+      <input
+        id={id}
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={max}
+        value={draft?.id === id ? draft.text : value}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => {
+          const text = e.target.value
+          setDraft({ id, text })
+          if (Number(text) >= 1) set(Math.min(max, Math.round(Number(text))))
+        }}
+        onBlur={() => setDraft(null)}
+      />
     </label>
   )
   return (

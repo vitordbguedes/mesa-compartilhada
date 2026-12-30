@@ -21,14 +21,15 @@ const SAME: Record<string, string> = {
   refri: 'refrigerante', refris: 'refrigerantes',
 }
 
-/** "500 ml", "12 anos", "40 peças": medida do produto, não quantidade do pedido. */
-const MEASURE = /(?<![\d.,])\d+(?:[.,]\d+)?[\s-]?(?:ml|l|litros?|liters?|g|gramas?|cm|anos?|years?|pe[çc]as?|pieces?)(?![\p{L}\d])/giu
+/** "500 ml", "12 anos", "40 peças": medida do produto, não quantidade do pedido.
+ *  Sem lookbehind: o Safari só aceita a partir do iOS 16.4, e a página inteira deixaria de abrir. */
+const MEASURE = /(^|[^\d.,])(\d+(?:[.,]\d+)?[\s-]?(?:ml|l|litros?|liters?|g|gramas?|cm|anos?|years?|pe[çc]as?|pieces?)(?![\p{L}\d]))/giu
 
 const PATTERN = /0[.,]0\s?%?|\d+(?:[.,]\d+)?|[\p{L}]+(?:['’][\p{L}]+)?|[,.;:!?\n]/gu
 
 export function tokenize(text: string): Token[] {
   // troca por espaços do mesmo tamanho, para as posições continuarem valendo na frase original
-  const clean = text.replace(MEASURE, (m) => ' '.repeat(m.length))
+  const clean = text.replace(MEASURE, (_, before: string, measure: string) => before + ' '.repeat(measure.length))
   return [...clean.matchAll(PATTERN)].map((m) => {
     const raw = m[0]
     const zero = /^0[.,]0/.test(raw)

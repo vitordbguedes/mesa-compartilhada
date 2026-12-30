@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { list, type Locale, type Mark, type SettledLine } from '@mesa/core'
 import { T, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
-import { useMedia } from '../use-media.ts'
+import { SMALL, useMedia } from '../use-media.ts'
 import { Track, type Stop } from './track.tsx'
 
 const SAYS: Record<Mark | 'pass', { pt: string; en: string; es: string }> = {
@@ -27,7 +27,7 @@ export function Board({ kitchen, kitchenFoot, under, onSeat }: Props) {
   const { l, t } = useLocale()
   const table = useTable()
   const { people, settled, selected, act } = table
-  const down = useMedia('(max-width: 819px)')
+  const down = useMedia(SMALL)
 
   const stopOf = (s: SettledLine, person: string): Stop => s.seats[person]?.mark ?? 'pass'
   const lastOf = (s: SettledLine) => people.findLastIndex((p) => s.seats[p.id])

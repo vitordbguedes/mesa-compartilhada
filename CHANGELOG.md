@@ -1,5 +1,14 @@
 # Histórico
 
+## 1.3.0, 30/12/2026
+
+- Celular em pé e deitado. Deitado, a cena em 3D fica ao lado do texto, como no computador.
+- Tudo o que se toca tem 44 px de altura, e o fundo de "mouse em cima" não fica preso depois do toque.
+- Página de regras: uma faixa fixa mostra quantos pratos continuam liberados enquanto se marcam as regras.
+- Girar o aparelho mantém o trecho que estava na tela.
+- Safari: a leitura usava uma expressão que só funciona a partir do iOS 16.4 e impedia a página de abrir nos anteriores. Um nome comprido de restaurante também alargava a mesa completa.
+- Conta do piloto: dá para apagar o número e escrever outro.
+
 ## 1.2.0, 28/12/2026
 
 - Cena em 3D depois da capa: o pedido que está na mesa vira papel e passa pela leitura, pelas 43 regras e pelas três vias, até os 6.500 pedidos da simulação. Muda junto com a frase, nas três línguas.

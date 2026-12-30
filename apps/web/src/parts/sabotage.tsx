@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { decide, itemById, SAMPLE_BAR, settle, sizeFor, type Order, type Person, type Text } from '@mesa/core'
 import { T, say, useLocale } from '../locale.tsx'
-import { useMedia } from '../use-media.ts'
+import { SMALL, useMedia } from '../use-media.ts'
 import { Track } from './track.tsx'
 
 interface Fault {
@@ -66,7 +66,7 @@ export function Sabotage() {
   const seats = settle(order, people)[0]?.seats ?? {}
   const harmed = people.filter((p) => fault.audience.includes(p.id) && decide(p, item).verdict === 'lock')
   const last = people.findLastIndex((p) => fault.audience.includes(p.id))
-  const down = useMedia('(max-width: 819px)')
+  const down = useMedia(SMALL)
 
   const cell = (p: Person, i: number, obey: boolean) => {
     const asked = fault.audience.includes(p.id)

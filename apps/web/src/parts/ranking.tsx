@@ -34,7 +34,7 @@ export function Ranking() {
             <td className="axis" aria-hidden="true">
               <div>
                 {[0, 2, 4, 6, 8, 10].map((n) => (
-                  <span key={n} style={{ left: `${(n / MAX) * 100}%` }}>
+                  <span key={n} style={{ left: `${(n / MAX) * 100}%`, '--lean': `${(n / MAX) * -100}%` } as React.CSSProperties}>
                     {n}
                   </span>
                 ))}
@@ -65,8 +65,9 @@ export function Ranking() {
                       <span
                         key={n}
                         className={`dot${n === r.min ? ' fewest' : ''}`}
-                        style={{ left: `${(n / MAX) * 100}%` }}
+                        style={{ left: `${(n / MAX) * 100}%`, '--lean': `${(n / MAX) * -100}%` } as React.CSSProperties}
                         tabIndex={0}
+                        onClick={(e) => e.currentTarget.focus()}
                         role="img"
                         aria-label={tip(who, n)}
                         data-tip={tip(who, n)}

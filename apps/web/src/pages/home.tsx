@@ -5,7 +5,7 @@ import simulation from '../../../../evals/simulacao.json'
 import { REPO } from '../app.tsx'
 import { T, say, useLocale } from '../locale.tsx'
 import { useTable } from '../table.tsx'
-import { useMedia } from '../use-media.ts'
+import { SMALL, useMedia } from '../use-media.ts'
 import { Board, HungryBelow, Legend } from '../parts/board.tsx'
 import { Fryer } from '../parts/fryer.tsx'
 import { Journey } from '../parts/journey.tsx'
@@ -40,7 +40,7 @@ export function Home() {
 function Opening() {
   const { money } = useLocale()
   const wide = useMedia('(min-width: 1180px)')
-  const down = useMedia('(max-width: 819px)')
+  const down = useMedia(SMALL)
   const { settled, bill } = useTable()
   return (
     <>

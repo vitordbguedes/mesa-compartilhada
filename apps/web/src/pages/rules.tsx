@@ -14,6 +14,7 @@ export function Rules() {
   const { t, l } = useLocale()
   const [needs, setNeeds] = useState<string[]>(['allergy.crustaceans', 'diet.noLactose'])
   const [venueId, setVenue] = useState('quintal')
+  const [open, setOpen] = useState(false)
   const venue = venueById(venueId)
   const toggle = (id: string) => setNeeds((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]))
   const decided = venue.items.map((item) => ({ item, ...decide({ needs }, item) }))
@@ -84,7 +85,11 @@ export function Rules() {
             <p aria-live="polite">
               <T pt={`${free} de ${venue.items.length} liberados`} en={`${free} of ${venue.items.length} available`} es={`${free} de ${venue.items.length} disponibles`} />
             </p>
+            <button type="button" className="effect-toggle" aria-expanded={open} aria-controls="pratos" onClick={() => setOpen(!open)}>
+              {open ? <T pt="Fechar" en="Close" es="Cerrar" /> : <T pt="Pratos" en="Dishes" es="Platos" />}
+            </button>
           </div>
+          <div id="pratos" className={`effect-list${open ? ' open' : ''}`}>
           {SECTIONS.map((s) => {
             const some = decided.filter((d) => d.item.section === s)
             if (!some.length) return null
@@ -108,6 +113,7 @@ export function Rules() {
               </section>
             )
           })}
+          </div>
         </aside>
       </div>
     </main>
